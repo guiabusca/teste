@@ -33,7 +33,7 @@ export const BRAND = {
   segmento: "Cidade",                      // "Cidade", "Hotéis"... aparece no rodapé e nos textos de compartilhamento
   siteUrl: "https://guiabusca.github.io/guiabusca",     // troque pelo endereço real (usado em compartilhamento e Google)
   whatsapp: "",                            // PREENCHER: WhatsApp do próprio guia, só números com DDD (ex.: 5519999999999). Vazio = botão some
-  email: "",                               // PREENCHER: e-mail de contato do guia (aparece como alternativa ao WhatsApp para "Informar erro ou remover")
+  email: "guiabusca8@gmail.com",                            // PREENCHER: e-mail de contato do guia (aparece como alternativa ao WhatsApp para "Informar erro ou remover")
   whatsappMessage: "Olá! Vi sua empresa no Guia Busca e gostaria de mais informações.",
   adminLabel: "Central Guia Busca",
   operador: "",                            // PREENCHER: nome ou razão social de quem opera o guia (aparece na Política de Privacidade)
