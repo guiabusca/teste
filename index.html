@@ -1012,6 +1012,7 @@ article.plan-card{cursor:default}
 .demo-faq details[open] summary::after{content:"–"}
 .demo-faq details p{margin:0 0 15px;color:var(--muted)}
 .demo-final{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.demo-final .btn-wa{min-height:48px;padding:0 20px;border-radius:14px;background:#25d366;border-color:#25d366;color:#fff!important;font-weight:800;font-size:16px}.demo-final .btn-wa .ico{width:20px;height:20px;fill:#fff;color:#fff}
 .stage-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
 .stage-tab{display:grid;gap:2px;justify-items:center;padding:10px 4px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);font:inherit;color:var(--ink);cursor:pointer;transition:.2s}
 .stage-tab svg{width:18px;height:18px}.stage-tab span{font-weight:800;font-size:13px}.stage-tab small{color:var(--muted);font-size:11px;font-weight:700}
@@ -1851,7 +1852,7 @@ function faqSection() {
   const wa = guideLink('Olá! Vi a vitrine do Guia Busca e tenho uma dúvida.');
   return `<section class="demo-faq" id="duvidas"><span class="eyebrow">Dúvidas comuns</span><h2>Antes de <em>se cadastrar</em></h2>
     ${q.map(([t, r]) => `<details><summary>${esc(t)}</summary><p>${r.startsWith('Esta é') ? r : esc(r)}</p></details>`).join('')}
-    <div class="demo-final"><a class="btn-solid" href="#perfil" data-go="perfil">Cadastrar minha empresa grátis</a>${wa ? `<a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">Falar com a equipe</a>` : ''}</div></section>`;
+    <div class="demo-final"><a class="btn-solid" href="#perfil" data-go="perfil">Cadastrar minha empresa grátis</a>${wa ? `<a class="btn btn-wa" href="${esc(wa)}" target="_blank" rel="noopener">${icon('whatsapp')}<span>Falar com a equipe</span></a>` : ''}</div></section>`;
 }
 
 function demoVitrine() {
