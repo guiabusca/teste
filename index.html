@@ -1424,8 +1424,8 @@ const filterChips = () => `<div class="chip-row" role="group" aria-label="Quando
 
 /* Card do Grid: Limpo (sem miniaturas na tela inicial / busca) */
 /* Vitrine: marca as empresas de exemplo como ilustrativas (a prévia do cadastro do próprio cliente fica de fora). */
-const ilus = (e) => MODO_DEMO && e.id !== PREVIA_ID ? '<span class="ilus-tag" title="Empresa fictícia, só para demonstração">Ilustrativa</span>' : '';
-const ilusNote = (e) => MODO_DEMO && e.id !== PREVIA_ID ? '<div class="ilus-note">Empresa ilustrativa: dados fictícios, só para demonstrar como o seu perfil pode ficar.</div>' : '';
+const ilus = (e) => MODO_DEMO && e.id !== PREVIA_ID && e.id !== 'preview' ? '<span class="ilus-tag" title="Empresa fictícia, só para demonstração">Ilustrativa</span>' : '';
+const ilusNote = (e) => MODO_DEMO && e.id !== PREVIA_ID && e.id !== 'preview' ? '<div class="ilus-note">Empresa ilustrativa: dados fictícios, só para demonstrar como o seu perfil pode ficar.</div>' : '';
 function card(e, eager = false) {
   const s = status(e);
   const fav = state.favs.has(e.id);
