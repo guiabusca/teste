@@ -50,6 +50,12 @@ a{color:#c4492d;font-weight:700}p,li{color:#3b4a68}.aviso{background:#fff3e6;bor
 import { BRAND } from './config.js';
 const set = (id, v) => { const n = document.getElementById(id); if (n && v) n.textContent = v; };
 set('op-nome', BRAND.operador); set('op-email', BRAND.email);
+// Dados do painel (conteudo.json) têm prioridade sobre o config.js.
+try {
+  const j = await (await fetch('data/conteudo.json', { cache: 'no-cache' })).json(); const i = (j.configuracoes || {}).inst || {};
+  for (const k of ['operador', 'cnpj', 'email']) if (String(i[k] || '').trim()) BRAND[k] = String(i[k]).trim();
+} catch {}
+set('op-nome', BRAND.operador); set('op-email', BRAND.email);
 if (BRAND.cnpj) set('op-cnpj', BRAND.cnpj); else if (BRAND.operador) document.getElementById('op-cnpj-bloco')?.remove();
 </script>
 </body>

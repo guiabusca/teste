@@ -1,6 +1,6 @@
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getFirestore, collection, getDocs, addDoc, serverTimestamp, doc, setDoc, deleteDoc, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-import { firebaseConfig, COLECOES, IMAGE_BASE, PLANOS, CATEGORIAS, BRAND, planoTem, MODO_DADOS } from "./config.js";
+import { firebaseConfig, COLECOES, IMAGE_BASE, PLANOS, CATEGORIAS, BRAND, PILOTO, planoTem, MODO_DADOS } from "./config.js";
 
 export const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 export const db = getFirestore(app);
@@ -135,6 +135,19 @@ const configLocal = () => {
   return Array.isArray(valor) ? (valor.find((item) => item.id === "geral") || {}) : valor;
 };
 
+// Dados institucionais editáveis no painel (aba Configurações). Valem sobre o config.js quando preenchidos.
+// Chegam ao site público pelo conteudo.json (configuracoes.inst), publicado pela automação do GitHub.
+export function aplicarInstitucional(cfg) {
+  const i = (cfg && cfg.inst) || {};
+  const t = (v) => String(v == null ? "" : v).trim();
+  if (t(i.whatsapp)) BRAND.whatsapp = t(i.whatsapp).replace(/\D/g, "");
+  if (t(i.email)) BRAND.email = t(i.email);
+  if (t(i.operador)) BRAND.operador = t(i.operador);
+  if (t(i.cnpj)) BRAND.cnpj = t(i.cnpj);
+  if (/^https?:\/\//.test(t(i.siteUrl))) BRAND.siteUrl = t(i.siteUrl).replace(/\/+$/, "");
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t(i.pilotoInicio))) PILOTO.inicio = t(i.pilotoInicio);
+}
+
 // live=false (site público): usa só data/conteudo.json, sem tocar no Firestore.
 // live=true (painel administrativo): lê o Firestore, para o administrador ver o que acabou de editar.
 export async function carregarConteudo({ live = false } = {}) {
@@ -147,10 +160,12 @@ export async function carregarConteudo({ live = false } = {}) {
     console.warn("Conteúdo estático indisponível:", error.message);
   }
   if (!live && estaticoOk) {
-    return {
+    const estatico = {
       banners: fallback.banners || [], novidades: fallback.novidades || [], plantoes: fallback.plantoes || [],
       categorias: fallback.categorias, configuracoes: { ...(fallback.configuracoes || {}) }
     };
+    aplicarInstitucional(estatico.configuracoes);
+    return estatico;
   }
   const result = {};
   for (const [key, collectionName] of Object.entries({ banners: COLECOES.banners, novidades: COLECOES.novidades, plantoes: COLECOES.plantoes })) {
@@ -169,6 +184,7 @@ export async function carregarConteudo({ live = false } = {}) {
     if (geral) remoto = geral.data();
   } catch { /* sem Firestore: usa o que está salvo neste navegador */ }
   result.configuracoes = { ...fallback.configuracoes, ...(Object.keys(remoto).length ? remoto : configLocal()) };
+  aplicarInstitucional(result.configuracoes);
   return result;
 }
 

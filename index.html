@@ -189,6 +189,15 @@ main{min-height:calc(100vh - var(--header-h))}
 .pb-bar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:var(--surface-2)}
 .pb-bar i{width:9px;height:9px;border-radius:50%;background:var(--line);flex:none}
 .pb-bar span{margin-left:8px;flex:1;min-width:0;background:var(--surface);border-radius:999px;padding:3px 12px;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-stage{position:relative;overflow:hidden;width:100%;border-radius:12px;background:var(--surface)}
+.pv-iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:var(--surface);color-scheme:light dark}
+.pp-device .pv-stage{border-radius:16px}
+body.previa{background:var(--surface);overflow:hidden}
+body.previa > *:not(#veil):not(script):not(style){display:none!important}
+body.previa .veil{background:var(--surface);pointer-events:none}
+body.previa .sheet{pointer-events:auto;box-shadow:none}
+body.previa .sheet-close{display:none}
+body.previa .sheet-info a,body.previa .sheet-actions{pointer-events:none}
 .pb-search{position:relative;padding:14px;max-width:680px}.pb-search .row-card{margin:0}
 .pb-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;padding:16px}
 .pb-body .pb-gal .mock-gal{height:210px}.pb-body .pb-info{padding:0;background:none;border:0;box-shadow:none}
@@ -338,6 +347,8 @@ main{min-height:calc(100vh - var(--header-h))}
 .badge.verified{background:var(--green);color:#fff}
 .row-badges{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-bottom:4px}
 .row-badges .rbadge,.mini-badges .rbadge{position:static;box-shadow:none}
+.ilus-tag{display:inline-flex;align-items:center;font-size:.66rem;font-weight:800;letter-spacing:.02em;padding:3px 9px;border-radius:999px;border:1px dashed var(--muted);color:var(--muted);background:transparent;white-space:nowrap}
+.ilus-note{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:8px 12px;border-radius:12px;border:1px dashed var(--muted);color:var(--muted);font-size:.78rem;font-weight:600;line-height:1.35}
 .rb-demo{background:color-mix(in srgb,var(--blue) 14%,var(--surface));color:var(--navy)}
 .row-verified{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:999px;background:color-mix(in srgb,var(--green) 12%,var(--surface));color:var(--green);font-size:10px;font-weight:800}
 .mini-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
@@ -1102,11 +1113,19 @@ body.is-demo .sheet-gallery{position:relative}
 </div>
 
 <script type="module">
-import { carregarNegocios, carregarConteudo, registrarContato, registrarVisita, registrarBusca, urlFoto, enviarCadastro, TIPOS_NEGOCIO, cnpjValido, formatarCnpj, soDigitos } from './ira-data.js';
+import { carregarNegocios, carregarConteudo, registrarContato, registrarVisita, registrarBusca, urlFoto, normalizar, enviarCadastro, TIPOS_NEGOCIO, cnpjValido, formatarCnpj, soDigitos } from './ira-data.js';
 import { BRAND, CIDADES, CATEGORIAS, INTENCOES, PLANOS, PERIODOS, precoPeriodo, MENSAGENS_CLIENTE_PADRAO, preencherMensagem, SINONIMOS, MODO_DEMO, BUSCAS_POPULARES } from './config.js';
 import * as CFG from './config.js';
 // Vitrine (só aparece no modo demonstração). Tudo opcional: preencha VITRINE no config.js para ligar o vídeo.
 const VITRINE = { video: '', videoRatio: '16/9', lancamento: '01/01/2027', ...(CFG.VITRINE || {}) };
+
+/* Prévia da ficha no cadastro: a página abre a si mesma num quadro (?previa=1) e mostra a ficha REAL da empresa,
+   com os dados e as fotos que o cliente digitou. Nada é gravado nem contado nesse modo. */
+const PREVIA = new URLSearchParams(location.search).has('previa');
+const PREVIA_ID = '__previa';
+let PREVIA_FOTOS = [];
+const previaPlaceholder = (i) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#17396b'/><stop offset='1' stop-color='#102448'/></linearGradient></defs><rect width='800' height='600' fill='url(#g)'/><g fill='none' stroke='#f4a488' stroke-width='10' stroke-linejoin='round' transform='translate(305 150) scale(3.1)'><path d='M32 52s14-12.2 14-24a14 14 0 1 0-28 0c0 11.8 14 24 14 24Z'/></g><circle cx='400' cy='233' r='22' fill='#f4a488'/><text x='400' y='520' text-anchor='middle' font-family='sans-serif' font-size='34' fill='#fff' opacity='.8'>Sua foto ${i + 1}</text></svg>`)}`;
+const fotoSrc = (e, i) => (e.id === PREVIA_ID ? (PREVIA_FOTOS[i] || previaPlaceholder(i)) : urlFoto(e.id, i, e.ver));
 
 /* ==========================================================================
    ÍCONES
@@ -1404,6 +1423,9 @@ const filterChips = () => `<div class="chip-row" role="group" aria-label="Quando
 </div>`;
 
 /* Card do Grid: Limpo (sem miniaturas na tela inicial / busca) */
+/* Vitrine: marca as empresas de exemplo como ilustrativas (a prévia do cadastro do próprio cliente fica de fora). */
+const ilus = (e) => MODO_DEMO && e.id !== PREVIA_ID ? '<span class="ilus-tag" title="Empresa fictícia, só para demonstração">Ilustrativa</span>' : '';
+const ilusNote = (e) => MODO_DEMO && e.id !== PREVIA_ID ? '<div class="ilus-note">Empresa ilustrativa: dados fictícios, só para demonstrar como o seu perfil pode ficar.</div>' : '';
 function card(e, eager = false) {
   const s = status(e);
   const fav = state.favs.has(e.id);
@@ -1416,7 +1438,7 @@ function card(e, eager = false) {
     </button>
     <button class="save" data-fav="${esc(e.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Remover dos favoritos:' : 'Salvar nos favoritos:'} ${esc(e.name)}">${icon('heart')}</button>
     <div class="card-body">
-      <div class="card-badges"><span class="badge ${tagClass}">${esc(tag)}</span>${e.verified ? `<span class="badge verified">${icon('check')} Verificado</span>` : ''}</div>
+      <div class="card-badges"><span class="badge ${tagClass}">${esc(tag)}</span>${ilus(e)}${e.verified ? `<span class="badge verified">${icon('check')} Verificado</span>` : ''}</div>
       <h3>${esc(e.name)}</h3>
       <div class="card-meta">${ratingLabel(e)}<span>·</span><span>${esc(e.cat)}</span></div>
       <div class="open-status ${s.on ? '' : 'closed'}"><span class="dot"></span>${esc(s.on ? 'Aberto agora' : s.text)}</div>
@@ -1458,7 +1480,7 @@ function rowCard(e, opt = {}) {
     <div class="row-top">
       <div class="row-media">${thumb}</div>
       <div class="row-body">
-        <div class="row-badges">${ribbon}${e.verified ? '<span class="row-verified">✓ Perfil verificado</span>' : ''}</div>
+        <div class="row-badges">${ribbon}${ilus(e)}${e.verified ? '<span class="row-verified">✓ Perfil verificado</span>' : ''}</div>
         <h3>${esc(e.name)}</h3>
         <div class="row-sub">${ratingLabel(e)}</div>
         <div class="row-sub">${esc(e.cat)} · ${esc(e.bairro || BRAND.city)}${dist}${selosTipo(e) ? ' ' + selosTipo(e) : ''}</div>
@@ -1482,7 +1504,7 @@ function miniCard(e) {
   const label = MODO_DEMO ? (PLANOS[e.plan]?.label || e.plan) : (e.plan === 'premium' ? '★ Premium' : 'Destaque');
   return `<button class="mini-card" data-open="${esc(e.id)}" aria-label="Abrir ficha de ${esc(e.name)}">
     <span class="mini-img"><img loading="lazy" alt="" src="${urlFoto(e.id, 0, e.ver)}"></span>
-    <span class="mini-body"><span class="mini-badges"><span class="rbadge ${MODO_DEMO ? 'rb-demo' : (e.plan === 'premium' ? 'rb-premium' : 'rb-destaque')}">${label}</span>${e.verified ? '<span class="row-verified">✓ Verificado</span>' : ''}</span><strong>${esc(e.name)}</strong>
+    <span class="mini-body"><span class="mini-badges"><span class="rbadge ${MODO_DEMO ? 'rb-demo' : (e.plan === 'premium' ? 'rb-premium' : 'rb-destaque')}">${label}</span>${ilus(e)}${e.verified ? '<span class="row-verified">✓ Verificado</span>' : ''}</span><strong>${esc(e.name)}</strong>
     <small>${esc(e.cat)} · ${esc(e.bairro || BRAND.city)}</small>
     <span class="open-status ${s.on ? '' : 'closed'}"><span class="dot"></span>${esc(s.on ? 'Aberto agora' : s.text)}</span></span>
   </button>`;
@@ -1887,30 +1909,57 @@ function centerPlanCard() {
   if (track && card && track.scrollWidth > track.clientWidth) track.scrollTo({ left: card.offsetLeft - (track.clientWidth - card.clientWidth) / 2, behavior: 'auto' });
 }
 
+let previaTimer = 0;
+const previaDados = () => {
+  const v = (sel) => ($(sel)?.value || '').trim();
+  return { nome: v('#r-n'), categoria: $('#r-c')?.value || '', bairro: v('#r-bairro'), endereco: v('#r-end'), servicos: v('#r-serv'), descricao: v('#r-desc'), telefone: v('#r-tel'), whatsapp: v('#r-w'), site: v('#r-site'), instagram: v('#r-ig'), plano: state.plano, fotos: regFotos.map((f) => f.url) };
+};
+function sendPrevia() {
+  clearTimeout(previaTimer);
+  previaTimer = setTimeout(() => {
+    const fr = $('#pv-iframe');
+    if (fr && fr.dataset.ready === '1') fr.contentWindow.postMessage({ type: 'previa', dados: previaDados() }, location.origin);
+  }, 150);
+}
+function fitPrevia() {
+  $$('.pv-stage').forEach((st) => {
+    const w0 = Number(st.dataset.w), h0 = Number(st.dataset.h), sc = Math.min(1, (st.clientWidth || w0) / w0), fr = st.firstElementChild;
+    fr.style.width = `${w0}px`; fr.style.height = `${h0}px`; fr.style.transform = `scale(${sc})`;
+    st.style.height = `${Math.round(h0 * sc)}px`;
+  });
+}
+function refreshRow() {
+  const host = $('#pv-row'); if (!host) return;
+  const t = document.createElement('div'); t.innerHTML = planPreviewHTML(state.plano);
+  const novo = t.querySelector('#pv-row'); if (novo) host.innerHTML = novo.innerHTML;
+  sendPrevia();
+}
+function paintPreview() { const w = $('#plan-preview-wrap'); if (w) { w.innerHTML = planPreviewHTML(state.plano); requestAnimationFrame(fitPrevia); } }
+addEventListener('message', (ev) => {
+  if (PREVIA || ev.origin !== location.origin || ev.data?.type !== 'previa-ready') return;
+  const fr = $('#pv-iframe');
+  if (fr && ev.source === fr.contentWindow) { fr.dataset.ready = '1'; sendPrevia(); }
+});
+addEventListener('resize', () => { if (!PREVIA) fitPrevia(); });
+
 function planPreviewHTML(id) {
   const p = PLANOS[id] || PLANOS.gratis, f = p.features || {};
   const nome = ($('#r-n')?.value || '').trim() || 'Sua empresa';
   const cat = $('#r-c')?.value || 'Comércio';
   const e = { id: 'preview', name: nome, cat, bairro: 'Centro', plan: id, verified: !!f.selo, n: [4.8, 32], delivery: !!f.entrega, f: 0, t: '30–40 min' };
   const row = rowCard(e, { preview: true, wa: !!f.whatsapp, num: '(19) 99999-0000', foto: regFotos[0]?.url || '', status: { on: true, text: 'Aberto agora · fecha às 18h' } });
-  const tiles = Math.min(p.photos, 4);
-  const total = regFotos.length || p.photos, nTiles = Math.min(total, tiles);
-  const gal = `<div class="mock-gal">${Array.from({ length: nTiles }, (_, i) => regFotos[i] ? `<img class="${i === 0 ? 'big' : ''}" alt="Foto ${i + 1}" src="${regFotos[i].url}">` : `<span class="${i === 0 ? 'big' : ''}">${i === 0 ? icon('store') : ''}</span>`).join('')}${total > 4 ? `<em>+${total - 4}</em>` : ''}</div>`;
-  const mockInfo = `<div class="mock-name">${esc(nome)}${f.selo ? `<span class="vcheck">${icon('check')}</span>` : ''}</div>
-    <div class="mock-sub">${esc(cat)} · Centro · Aberto agora</div>
-    ${f.descricao ? '<div class="mock-lines"><i></i><i class="s"></i></div><div class="service-list"><span class="service"><span>Serviço 1</span></span><span class="service"><span>Serviço 2</span></span><span class="service"><span>Serviço 3</span></span></div>' : '<div class="mock-lines"><i class="s"></i></div>'}
-    ${f.entrega ? `<div class="mock-pills"><span class="detail-pill pill-moto">${emo('delivery','xs')} Delivery</span><span class="detail-pill pill-free">${emo('entregagratis','xs')} Entrega grátis</span></div>` : ''}
-    ${f.whatsapp ? '' : `<div class="mock-num">${icon('whatsapp')} WhatsApp: <b>(19) 99999-0000</b></div>`}<div class="mock-btns">${f.whatsapp ? `<span class="ra ra-wa">${icon('whatsapp')}WhatsApp</span>` : ''}<span class="ra">${icon('phone')}Ligar</span>${f.site ? `<span class="ra">${icon('globe')}Site</span>` : ''}${(f.instagram || f.facebook) ? `<span class="mock-soc">${f.instagram ? `<b class="ig">${icon('instagram')}</b>` : ''}${f.facebook ? `<b class="fb">${icon('facebook')}</b>` : ''}</span>` : ''}</div>`;
-  const mock = `<div class="mock">${gal}${mockInfo}</div>`;
   const first = id === 'premium' || id === 'destaque' ? '<span class="pp-first">Aparece primeiro</span>' : '';
   const dev = state.pvDevice === 'desktop' ? 'desktop' : 'celular';
   const toggle = `<div class="pv-toggle" role="group" aria-label="Ver como fica em">${[['celular', 'Celular'], ['desktop', 'Computador']].map(([k, l]) => `<button type="button" data-pv="${k}" aria-pressed="${dev === k}">${l}</button>`).join('')}</div>`;
   const slug = nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sua-empresa';
   const bar = (u) => `<div class="pb-bar"><i></i><i></i><i></i><span>${esc(u)}</span></div>`;
-  const celular = `<div class="plan-preview"><div class="pp-col"><small class="pp-label">Assim aparece na busca</small><div class="pp-device"><i class="pp-notch"></i>${first}${row}</div></div><div class="pp-col"><small class="pp-label">Assim fica a ficha (${p.photos} ${p.photos === 1 ? 'foto' : 'fotos'})</small><div class="pp-device"><i class="pp-notch"></i>${mock}</div></div></div>`;
-  const desktop = `<div class="plan-preview pv-desk"><div class="pp-col"><small class="pp-label">Assim aparece na busca</small><div class="pp-browser">${bar('guiabusca.com.br/busca')}<div class="pb-search">${first}${row}</div></div></div><div class="pp-col"><small class="pp-label">Assim fica a ficha (${p.photos} ${p.photos === 1 ? 'foto' : 'fotos'})</small><div class="pp-browser">${bar('guiabusca.com.br/empresa/' + slug)}<div class="pb-body"><div class="pb-gal">${gal}</div><div class="pb-info mock">${mockInfo}</div></div></div></div></div>`;
+  const rowBlock = `<div id="pv-row">${first}${row}</div>`;
+  const stage = (w, h) => `<div class="pv-stage" data-w="${w}" data-h="${h}"><iframe id="pv-iframe" class="pv-iframe" src="${esc(location.pathname)}?previa=1" title="Prévia da ficha da empresa" tabindex="-1"></iframe></div>`;
+  const rotulo = `Assim fica a ficha (${p.photos} ${p.photos === 1 ? 'foto' : 'fotos'})`;
+  const celular = `<div class="plan-preview"><div class="pp-col"><small class="pp-label">Assim aparece na busca</small><div class="pp-device"><i class="pp-notch"></i>${rowBlock}</div></div><div class="pp-col"><small class="pp-label">${rotulo}</small><div class="pp-device"><i class="pp-notch"></i>${stage(390, 720)}</div></div></div>`;
+  const desktop = `<div class="plan-preview pv-desk"><div class="pp-col"><small class="pp-label">Assim aparece na busca</small><div class="pp-browser">${bar('guiabusca.com.br/busca')}<div class="pb-search">${rowBlock}</div></div></div><div class="pp-col"><small class="pp-label">${rotulo}</small><div class="pp-browser">${bar('guiabusca.com.br/empresa/' + slug)}${stage(1000, 700)}</div></div></div>`;
   return `${toggle}${dev === 'desktop' ? desktop : celular}
-  <p class="pp-note">${regFotos.length ? 'Prévia com as suas fotos, na ordem escolhida. ' : 'Imagem ilustrativa. '}As empresas ${id === 'premium' ? 'Premium' : id === 'destaque' ? 'Destaque' : ''}${(id === 'premium' || id === 'destaque') ? ' aparecem primeiro entre as abertas agora.' : 'são listadas por relevância e horário de funcionamento.'}</p>`;
+  <p class="pp-note">Prévia com os seus dados e fotos, igual à ficha real. Campos em branco mostram exemplos. As empresas ${id === 'premium' ? 'Premium' : id === 'destaque' ? 'Destaque' : ''}${(id === 'premium' || id === 'destaque') ? ' aparecem primeiro entre as abertas agora.' : 'são listadas por relevância e horário de funcionamento.'}</p>`;
 }
 
 function planBenefitsHTML(id) {
@@ -1965,7 +2014,7 @@ function fotosBoxHTML() {
     <label class="foto-add" aria-disabled="${n >= max}">${icon('camera')} ${n ? 'Adicionar mais' : 'Escolher fotos'} <small>(${n}/${max})</small><input type="file" id="r-fotos" accept="image/*" multiple ${n >= max ? 'disabled' : ''}></label>
     <span class="foto-msg ${/não|pesad|erro/i.test(fotoMsg) ? 'err' : ''}" role="status">${esc(fotoMsg)}</span>`;
 }
-const paintFotos = () => { const b = $('#r-foto-box'); if (b) b.innerHTML = fotosBoxHTML(); const w = $('#plan-preview-wrap'); if (w) w.innerHTML = planPreviewHTML(state.plano); };
+const paintFotos = () => { const b = $('#r-foto-box'); if (b) b.innerHTML = fotosBoxHTML(); refreshRow(); };
 async function addFotos(files) {
   const livres = maxFotosPlano() - regFotos.length; fotoMsg = '';
   const lista = [...files].slice(0, Math.max(0, livres));
@@ -1986,7 +2035,7 @@ function selectPlan(id) {
   if ($('#r-foto-box')) { const m = maxFotosPlano(); if (regFotos.length > m) { regFotos = regFotos.slice(0, m); fotoMsg = `Mantivemos as ${m} primeiras foto${m > 1 ? 's' : ''} deste plano.`; } paintFotos(); }
   $$('.plan-mini').forEach((card) => { const on = card.dataset.plano === id; card.classList.toggle('on', on); card.setAttribute('aria-pressed', on); });
   const box = $('#plan-benefits');
-  if (box) box.innerHTML = planBenefitsHTML(id);
+  if (box) { box.innerHTML = planBenefitsHTML(id); requestAnimationFrame(fitPrevia); }
 }
 
 /* Selos de formalização: informativos, nunca excluem o negócio do guia. */
@@ -2105,13 +2154,14 @@ function claimBlock(e) {
 
 function sheetHTML(e) {
   const s = status(e);
+  const pv = e.id === PREVIA_ID;
   const services = e.services?.length ? `<div class="detail-block"><h3>Serviços e produtos</h3><div class="service-list">${e.services.map((x) => `<span class="service"><span>${esc(x.nome || x)}</span>${x.preco ? `<small>${esc(x.preco)}</small>` : ''}</span>`).join('')}</div></div>` : '';
   const nav = e.photos > 1 ? `<div class="gallery-nav"><button id="gallery-prev" aria-label="Foto anterior">${icon('chev-l')}</button><button id="gallery-next" aria-label="Próxima foto">${icon('chev-r')}</button></div>` : '';
 
   /* Miniaturas exclusivas no Modal de Detalhes */
   const thumbs = e.photos > 1 ? `<div class="sheet-thumbs">${Array.from({length: e.photos}, (_, i) => `
     <button type="button" class="thumb-btn ${i === galleryIndex ? 'active' : ''}" data-sheet-photo="${i}" aria-label="Foto ${i + 1}">
-      <img src="${urlFoto(e.id, i, e.ver)}" alt="">
+      <img src="${fotoSrc(e, i)}" alt="">
     </button>`).join('')}</div>` : '';
 
   return `
@@ -2120,7 +2170,7 @@ function sheetHTML(e) {
       <div class="sheet-media">
         <div class="sheet-media-inner">
           <div class="sheet-gallery">
-            <img id="gallery-image" src="${urlFoto(e.id, galleryIndex, e.ver)}" alt="${esc(e.name)}, foto ${galleryIndex + 1}">
+            <img id="gallery-image" src="${fotoSrc(e, galleryIndex)}" alt="${esc(e.name)}, foto ${galleryIndex + 1}">
             ${nav}
             <span class="gallery-count" id="gallery-count">${galleryIndex + 1} / ${e.photos}</span>
           </div>
@@ -2128,7 +2178,8 @@ function sheetHTML(e) {
         </div>
       </div>
       <div class="sheet-info">
-        ${MODO_DEMO ? planCallout(e) : ''}
+        ${MODO_DEMO && !pv ? planCallout(e) : ''}
+        ${ilusNote(e)}
         <div class="eyebrow">${esc(e.cat)}${e.sub ? ` · ${esc(e.sub)}` : ''}</div>
         <h2 id="sheet-title">${esc(e.name)}</h2>
         <div class="category-line">${ratingLabel(e)} · ${esc(e.bairro)}</div>
@@ -2158,7 +2209,7 @@ function sheetHTML(e) {
           ${e.social.facebook ? `<a class="social-btn fb" data-track="facebook" data-id="${esc(e.id)}" data-origin="public-modal" target="_blank" rel="noopener noreferrer" href="${esc(e.social.facebook)}">${icon('facebook')}<span>Facebook</span></a>` : ''}
         </div></div>` : ''}
         <div class="detail-block"><h3>Horários</h3><div class="hours">${hoursRows(e)}</div></div>
-        ${claimBlock(e)}
+        ${pv ? '' : claimBlock(e)}
       </div>
     </div>
     <div class="sheet-actions ${hasWa(e) ? '' : 'two'}">
@@ -2244,7 +2295,7 @@ function openCompany(id, photoIndex = 0, opts = {}) {
 }
 
 function closeCompany(opts = {}) {
-  if ($('#veil').hidden) return;
+  if (PREVIA || $('#veil').hidden) return;
   $('#veil').hidden = true;
   document.body.style.overflow = '';
   current = null;
@@ -2260,7 +2311,7 @@ function moveGallery(delta) {
   galleryIndex = (galleryIndex + delta + current.photos) % current.photos;
   const img = $('#gallery-image');
   img.classList.remove('broken');
-  img.src = urlFoto(current.id, galleryIndex, current.ver);
+  img.src = fotoSrc(current, galleryIndex);
   img.alt = `${current.name}, foto ${galleryIndex + 1}`;
   $('#gallery-count').textContent = `${galleryIndex + 1} / ${current.photos}`;
   $$('.sheet-thumbs .thumb-btn').forEach((b, i) => b.classList.toggle('active', i === galleryIndex));
@@ -2301,7 +2352,7 @@ function render() {
   $('#view').innerHTML = (VIEWS[state.view] || homeView)();
   $('#nav').innerHTML = TABS.map(([id, label, ico]) => `<button data-go="${id}" aria-current="${state.view === id ? 'page' : 'false'}">${icon(ico)}${label}</button>`).join('');
   $('#demo-note').hidden = !MODO_DEMO;
-  if (state.view === 'perfil') centerPlanCard();
+  if (state.view === 'perfil') { centerPlanCard(); requestAnimationFrame(fitPrevia); }
   if (state.view === 'inicio') stageAuto();
   if (new URLSearchParams(location.search).has('debug')) { const n = $('#source-note'); n.hidden = false; n.textContent = `Fonte: ${window.__source || 'dados locais'} · ${COMPANIES.length} empresas`; }
 }
@@ -2408,7 +2459,8 @@ document.addEventListener('input', (event) => {
   const id = event.target.id;
   if (id === 'r-w') { event.target.value = maskPhone(event.target.value); clearFieldError('r-w'); return; }
   if (id === 'r-n' || id === 'r-ok') clearFieldError(id);
-  if (id === 'r-n') { const box = $('#plan-benefits'); if (box) box.innerHTML = planBenefitsHTML(state.plano); }
+  if (id === 'r-n') refreshRow();
+  if (event.target.closest?.('#reg') && id !== 'r-n') sendPrevia();
   if (id !== 'q' && id !== 'global-q') return;
   state.q = event.target.value;
   if (state.view === 'buscar' || (state.view === 'inicio' && $('#results-area'))) { paintResults(); if (state.view === 'buscar') pushRoute('replace'); }
@@ -2434,8 +2486,8 @@ document.addEventListener('keydown', (event) => {
 document.addEventListener('change', (event) => {
   if (event.target.id === 'f-bairro') { state.bairro = event.target.value; paintResults(); if (state.view === 'buscar') pushRoute('replace'); return; }
   if (event.target.name === 'r-plano') selectPlan(event.target.value);
-  if (event.target.name === 'r-periodo') { state.periodo = Number(event.target.value) || 1; const box = $('#plan-benefits'); if (box) box.innerHTML = planBenefitsHTML(state.plano); }
-  if (event.target.id === 'r-c') { const box = $('#plan-benefits'); if (box) box.innerHTML = planBenefitsHTML(state.plano); }
+  if (event.target.name === 'r-periodo') { state.periodo = Number(event.target.value) || 1; const box = $('#plan-benefits'); if (box) { box.innerHTML = planBenefitsHTML(state.plano); requestAnimationFrame(fitPrevia); } }
+  if (event.target.id === 'r-c') { const box = $('#plan-benefits'); if (box) { box.innerHTML = planBenefitsHTML(state.plano); requestAnimationFrame(fitPrevia); } }
 });
 document.addEventListener('click', (event) => {
   const stg = event.target.closest('[data-stage]');
@@ -2497,7 +2549,7 @@ document.addEventListener('click', (event) => {
 
 document.addEventListener('click', (event) => {
   const pv = event.target.closest('[data-pv]');
-  if (pv) { state.pvDevice = pv.dataset.pv; const w = $('#plan-preview-wrap'); if (w) w.innerHTML = planPreviewHTML(state.plano); return; }
+  if (pv) { state.pvDevice = pv.dataset.pv; paintPreview(); return; }
 });
 document.addEventListener('click', (event) => {
   const y = event.target.closest('[data-yt]'); if (!y) return;
@@ -2607,7 +2659,44 @@ function injectSchema() {
 
 window.addEventListener('popstate', () => applyRoute());
 
+function previaRaw(d) {
+  const plano = PLANOS[d.plano] ? d.plano : 'gratis', f = PLANOS[plano].features || {};
+  const lista = (v) => String(v || '').split(/[,;\n]/).map((x) => x.trim()).filter(Boolean);
+  const ig = String(d.instagram || '').trim();
+  const servicos = lista(d.servicos);
+  return {
+    id: PREVIA_ID, nome: d.nome || 'Sua empresa', categoria: d.categoria || 'Comércio',
+    descricao: d.descricao || 'Aqui entra a descrição da sua empresa: o que vocês fazem, os diferenciais e como atender melhor quem procura.',
+    servicos: servicos.length ? servicos : ['Serviço 1', 'Serviço 2', 'Serviço 3'],
+    bairro: d.bairro || 'Centro', endereco: d.endereco || 'Rua Exemplo, 123',
+    horarios: { seg_sex: [7, 22], sab: [7, 22], dom: [7, 22] },
+    telefone: d.telefone || '(19) 3456-0000', whatsapp: digits(d.whatsapp) || '5519999999999',
+    plano, fotos: (d.fotos || []).length || PLANOS[plano].photos, ativo: true, verificado: !!f.selo,
+    entrega: f.entrega ? { tempo: '30–40 min', frete: 0 } : undefined,
+    redes: { instagram: ig ? (/^https?:/i.test(ig) ? ig : `https://instagram.com/${ig.replace(/^@/, '')}`) : 'https://instagram.com/suaempresa', facebook: 'https://facebook.com/suaempresa' },
+    site: d.site || 'www.suaempresa.com.br'
+  };
+}
+
+function bootPrevia() {
+  document.body.classList.remove('is-demo');
+  document.body.classList.add('previa');
+  addEventListener('message', (ev) => {
+    if (ev.origin !== location.origin || ev.data?.type !== 'previa') return;
+    const d = ev.data.dados || {};
+    PREVIA_FOTOS = (d.fotos || []).slice();
+    const e = normalizar(previaRaw(d));
+    const antes = $('.sheet-info')?.scrollTop || 0;
+    COMPANIES = [e]; current = e; galleryIndex = Math.min(galleryIndex, Math.max(0, e.photos - 1));
+    $('#sheet').innerHTML = sheetHTML(e);
+    $('#veil').hidden = false;
+    const info = $('.sheet-info'); if (info) info.scrollTop = antes;
+  });
+  parent.postMessage({ type: 'previa-ready' }, location.origin);
+}
+
 (async () => {
+  if (PREVIA) { bootPrevia(); return; }
   try {
     const [negocios, conteudo] = await Promise.all([carregarNegocios(), carregarConteudo()]);
     ALL_COMPANIES = negocios.lista;
