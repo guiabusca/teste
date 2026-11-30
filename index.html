@@ -1058,9 +1058,12 @@ article.plan-card{cursor:default}
 @keyframes fabPulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 body[data-view=perfil] .demo-fab,body[data-view=planos] .demo-fab{display:none}
 @media(min-width:721px){.demo-fab{bottom:24px;right:24px}}
-body.is-demo::after{content:"";position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='230'><text x='180' y='115' text-anchor='middle' transform='rotate(-24 180 115)' font-family='Arial,Helvetica,sans-serif' font-size='19' font-weight='800' letter-spacing='3' fill='rgba(16,36,72,0.09)'>DEMONSTRA&#199;&#195;O &#183; GUIA BUSCA</text></svg>") 0 0/360px 230px}
-:root[data-theme=dark] body.is-demo::after{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='230'><text x='180' y='115' text-anchor='middle' transform='rotate(-24 180 115)' font-family='Arial,Helvetica,sans-serif' font-size='19' font-weight='800' letter-spacing='3' fill='rgba(255,255,255,0.09)'>DEMONSTRA&#199;&#195;O &#183; GUIA BUSCA</text></svg>") 0 0/360px 230px}
-body.is-demo .sheet-gallery::after,body.is-demo .st-phone .row-thumb::after{content:"DEMO · Guia Busca";position:absolute;left:12px;bottom:12px;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;pointer-events:none}
+/* Vitrine: faixa "DEMONSTRAÇÃO" só nas fotos de exemplo; as páginas (ex.: Para empresas) ficam iguais às do guia real. */
+body.is-demo:not(.previa) :is(.cover,.row-media:not(.own),.mini-img,.sheet-gallery){position:relative;overflow:hidden}
+body.is-demo:not(.previa) :is(.cover,.row-media:not(.own),.mini-img,.sheet-gallery)::after{content:"DEMONSTRAÇÃO";position:absolute;left:0;right:0;bottom:0;padding:3px 0;text-align:center;background:rgba(16,36,72,.74);color:#fff;font-size:9px;font-weight:800;letter-spacing:.1em;pointer-events:none}
+body.is-demo:not(.previa) .row-media:not(.own)::after,body.is-demo:not(.previa) .mini-img::after{font-size:7.5px;letter-spacing:.06em}
+body.is-demo:not(.previa) .sheet-gallery::after{font-size:12px;padding:6px 0}
+body[data-view=perfil] .demo-bar,body[data-view=perfil] #demo-note{display:none}
 body.is-demo .sheet-gallery{position:relative}
 @media(max-width:900px){.plan-deck:not(.is-pick),.plan-deck.is-pick{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:12px -14px 0;padding:8px 14px 14px;scrollbar-width:none}
   .plan-deck::-webkit-scrollbar{display:none}.plan-card{flex:0 0 78%;scroll-snap-align:center}.deck-swipe{display:block}}
@@ -1478,7 +1481,7 @@ function rowCard(e, opt = {}) {
   return `<article class="row-card plan-${esc(e.plan)}${inert ? ' is-preview' : ''}">
     ${inert ? '' : `<button class="row-open" data-open="${esc(e.id)}" aria-label="Abrir ficha de ${esc(e.name)}"></button>`}
     <div class="row-top">
-      <div class="row-media">${thumb}</div>
+      <div class="row-media${opt.preview && !opt.static ? ' own' : ''}">${thumb}</div>
       <div class="row-body">
         <div class="row-badges">${ribbon}${ilus(e)}${e.verified ? '<span class="row-verified">✓ Perfil verificado</span>' : ''}</div>
         <h3>${esc(e.name)}</h3>
