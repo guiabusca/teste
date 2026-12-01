@@ -2706,7 +2706,7 @@ function bootPrevia() {
 (async () => {
   if (PREVIA) { bootPrevia(); return; }
   try {
-    const [negocios, conteudo] = await Promise.all([carregarNegocios(), carregarConteudo()]);
+    const [negocios, conteudo] = await Promise.all([carregarNegocios(), carregarConteudo({ live: CFG.MODO_DADOS === 'ao-vivo' })]);
     ALL_COMPANIES = negocios.lista;
     setCidade(state.cidade, { persist: false });
     window.__source = negocios.fonte;
