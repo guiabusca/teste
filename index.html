@@ -236,6 +236,22 @@ body.previa .sheet-info a,body.previa .sheet-actions{pointer-events:none}
 .po-name{font-weight:800;font-size:14px}.po-day{font-size:12px;color:var(--ink)}
 .po-off{font-size:11px;font-weight:800;color:var(--green)}.po-off.none{color:var(--muted);font-weight:600}
 .period-sum{margin:10px 0 0;font-size:13px}
+.hor-box{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.hor-title{font-weight:800;margin-bottom:8px}
+.hor-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.hor-chips button{flex:0 0 auto;width:auto!important;min-height:36px!important;padding:6px 12px!important;border-radius:999px!important;border:1px solid var(--line)!important;background:var(--bg)!important;color:var(--text)!important;box-shadow:none!important;font:inherit;font-size:.8rem!important;font-weight:700!important;cursor:pointer}
+.hor-chips button[aria-pressed=true]{background:var(--navy,#102448)!important;color:#fff!important;border-color:var(--navy,#102448)!important}
+.hor-rows{display:grid;gap:10px}
+.hor-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"day day closed" "a as f";gap:6px 8px;align-items:center;margin:0}
+.hor-day{grid-area:day;font-size:.86rem;font-weight:800}
+.hor-row [data-ha]{grid-area:a}.hor-as{grid-area:as;font-size:.8rem;color:var(--muted)}.hor-row [data-hf]{grid-area:f}
+.hor-row .hor-closed{grid-area:closed;display:flex!important;align-items:center;justify-content:flex-end;gap:6px;margin:0!important;font-size:.8rem;font-weight:600;color:var(--muted)}
+.hor-row input[type=time]{width:100%!important;min-width:0;height:40px!important;min-height:40px!important;padding:4px 8px!important;font-size:.95rem!important;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+.hor-row input[type=checkbox]{width:18px!important;height:18px!important;min-height:0!important;padding:0!important;margin:0}
+.hor-row.closed input[type=time]{opacity:.4}
+.hor-box.off .hor-rows{opacity:.55}
+.hor-sum{margin-top:12px;font-size:.82rem;font-weight:700;color:var(--muted)}.hor-sum.ok{color:var(--navy,#102448)}.hor-sum.err{color:#b4281e}
+:root[data-theme=dark] .hor-sum.ok{color:#d6e2ff}
 .more-info{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px;background:var(--bg)}
 .more-info summary{cursor:pointer;font-weight:800;min-height:28px}.more-info summary small{color:var(--muted);font-weight:600}
 .more-info label{display:block;margin-top:10px}
@@ -347,8 +363,6 @@ body.previa .sheet-info a,body.previa .sheet-actions{pointer-events:none}
 .badge.verified{background:var(--green);color:#fff}
 .row-badges{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-bottom:4px}
 .row-badges .rbadge,.mini-badges .rbadge{position:static;box-shadow:none}
-.ilus-tag{display:inline-flex;align-items:center;font-size:.66rem;font-weight:800;letter-spacing:.02em;padding:3px 9px;border-radius:999px;border:1px dashed var(--muted);color:var(--muted);background:transparent;white-space:nowrap}
-.ilus-note{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:8px 12px;border-radius:12px;border:1px dashed var(--muted);color:var(--muted);font-size:.78rem;font-weight:600;line-height:1.35}
 .rb-demo{background:color-mix(in srgb,var(--blue) 14%,var(--surface));color:var(--navy)}
 .row-verified{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:999px;background:color-mix(in srgb,var(--green) 12%,var(--surface));color:var(--green);font-size:10px;font-weight:800}
 .mini-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
@@ -1431,13 +1445,10 @@ const filterChips = () => `<div class="chip-row" role="group" aria-label="Quando
 </div>`;
 
 /* Card do Grid: Limpo (sem miniaturas na tela inicial / busca) */
-/* Vitrine: marca as empresas de exemplo como ilustrativas (a prévia do cadastro do próprio cliente fica de fora). */
-const ilus = (e) => MODO_DEMO && e.id !== PREVIA_ID && e.id !== 'preview' ? '<span class="ilus-tag" title="Empresa fictícia, só para demonstração">Ilustrativa</span>' : '';
-const ilusNote = (e) => MODO_DEMO && e.id !== PREVIA_ID && e.id !== 'preview' ? '<div class="ilus-note">Empresa ilustrativa: dados fictícios, só para demonstrar como o seu perfil pode ficar.</div>' : '';
 function card(e, eager = false) {
   const s = status(e);
   const fav = state.favs.has(e.id);
-  const tag = MODO_DEMO ? (PLANOS[e.plan]?.label || e.plan) : (e.plan === 'premium' ? 'Premium' : e.plan === 'destaque' ? 'Destaque' : e.cat);
+  const tag = e.plan === 'premium' ? 'Premium' : e.plan === 'destaque' ? 'Destaque' : e.cat;
   const tagClass = e.plan === 'premium' ? 'premium' : '';
 
   return `<article class="business-card">
@@ -1446,7 +1457,7 @@ function card(e, eager = false) {
     </button>
     <button class="save" data-fav="${esc(e.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Remover dos favoritos:' : 'Salvar nos favoritos:'} ${esc(e.name)}">${icon('heart')}</button>
     <div class="card-body">
-      <div class="card-badges"><span class="badge ${tagClass}">${esc(tag)}</span>${ilus(e)}${e.verified ? `<span class="badge verified">${icon('check')} Verificado</span>` : ''}</div>
+      <div class="card-badges"><span class="badge ${tagClass}">${esc(tag)}</span>${e.verified ? `<span class="badge verified">${icon('check')} Verificado</span>` : ''}</div>
       <h3>${esc(e.name)}</h3>
       <div class="card-meta">${ratingLabel(e)}<span>·</span><span>${esc(e.cat)}</span></div>
       <div class="open-status ${s.on ? '' : 'closed'}"><span class="dot"></span>${esc(s.on ? 'Aberto agora' : s.text)}</div>
@@ -1476,7 +1487,7 @@ function rowCard(e, opt = {}) {
   const fav = state.favs.has(e.id);
   const wa = opt.wa ?? hasWa(e);
   const prem = e.plan === 'premium', dest = e.plan === 'destaque';
-  const ribbon = MODO_DEMO ? `<span class="rbadge rb-demo">${esc(PLANOS[e.plan]?.label || e.plan)}</span>` : (prem ? `<span class="rbadge rb-premium">★ Premium</span>` : dest ? `<span class="rbadge rb-destaque">Destaque</span>` : '');
+  const ribbon = (prem ? `<span class="rbadge rb-premium">★ Premium</span>` : dest ? `<span class="rbadge rb-destaque">Destaque</span>` : '');
   const inert = opt.preview || opt.static;
   const thumb = (opt.preview && !opt.static)
     ? (opt.foto ? `<img class="row-thumb" alt="" src="${opt.foto}">` : `<span class="row-thumb ph">${icon('store')}</span>`)
@@ -1488,7 +1499,7 @@ function rowCard(e, opt = {}) {
     <div class="row-top">
       <div class="row-media${opt.preview && !opt.static ? ' own' : ''}">${thumb}</div>
       <div class="row-body">
-        <div class="row-badges">${ribbon}${ilus(e)}${e.verified ? '<span class="row-verified">✓ Perfil verificado</span>' : ''}</div>
+        <div class="row-badges">${ribbon}${e.verified ? '<span class="row-verified">✓ Perfil verificado</span>' : ''}</div>
         <h3>${esc(e.name)}</h3>
         <div class="row-sub">${ratingLabel(e)}</div>
         <div class="row-sub">${esc(e.cat)} · ${esc(e.bairro || BRAND.city)}${dist}${selosTipo(e) ? ' ' + selosTipo(e) : ''}</div>
@@ -1509,10 +1520,10 @@ function rowCard(e, opt = {}) {
 /* Cartão pequeno para o carrossel de destaques da página inicial */
 function miniCard(e) {
   const s = status(e);
-  const label = MODO_DEMO ? (PLANOS[e.plan]?.label || e.plan) : (e.plan === 'premium' ? '★ Premium' : 'Destaque');
+  const label = e.plan === 'premium' ? '★ Premium' : 'Destaque';
   return `<button class="mini-card" data-open="${esc(e.id)}" aria-label="Abrir ficha de ${esc(e.name)}">
     <span class="mini-img"><img loading="lazy" alt="" src="${urlFoto(e.id, 0, e.ver)}"></span>
-    <span class="mini-body"><span class="mini-badges"><span class="rbadge ${MODO_DEMO ? 'rb-demo' : (e.plan === 'premium' ? 'rb-premium' : 'rb-destaque')}">${label}</span>${ilus(e)}${e.verified ? '<span class="row-verified">✓ Verificado</span>' : ''}</span><strong>${esc(e.name)}</strong>
+    <span class="mini-body"><span class="mini-badges"><span class="rbadge ${e.plan === 'premium' ? 'rb-premium' : 'rb-destaque'}">${label}</span>${e.verified ? '<span class="row-verified">✓ Verificado</span>' : ''}</span><strong>${esc(e.name)}</strong>
     <small>${esc(e.cat)} · ${esc(e.bairro || BRAND.city)}</small>
     <span class="open-status ${s.on ? '' : 'closed'}"><span class="dot"></span>${esc(s.on ? 'Aberto agora' : s.text)}</span></span>
   </button>`;
@@ -1644,7 +1655,7 @@ function storiesRail() {
 }
 
 function quickHome() {
-  return `${demoVitrine()}${modoToggle()}${globalSearch({ button: false })}
+  return `${modoToggle()}${globalSearch({ button: false })}
   <div class="chip-row quick-intents" role="group" aria-label="Atalhos rápidos">${['perto', 'delivery', 'emergencia', 'entregagratis'].map((id) => INTENCOES.find((x) => x.id === id)).filter(Boolean).map((x) => `<button class="filter-chip filter-${x.id}" data-intent="${x.id}" aria-pressed="${state.intent === x.id}">${emo(x.id)}<span>${esc(x.label)}</span></button>`).join('')}</div>
   ${storiesRail()}
   <div class="chip-row quick-cats" role="group" aria-label="Filtrar por categoria"><button class="cat-chip" data-clear-cat aria-pressed="${!state.cat}"><span>Tudo</span></button>${CATEGORIAS.map((c) => `<button class="cat-chip" data-cat="${c.id}" aria-pressed="${state.cat === c.id}">${emo(c.id)}${esc(c.nome)}</button>`).join('')}</div>
@@ -1662,7 +1673,7 @@ function homeView() {
   }
   const featured = COMPANIES.filter((e) => e.plan === 'premium' || e.plan === 'destaque').slice(0, 6);
   const shown = featured.length ? featured : filtered().slice(0, 6);
-  return `${demoVitrine()}${modoToggle()}${heroView()}
+  return `${modoToggle()}${heroView()}
     <section class="section"><div class="section-head"><div><h2>Explore por <em>categoria</em></h2><p>Do essencial ao especial, tudo organizado.</p></div></div>${categoryTiles()}</section>
     <section class="section">${sectionHead('Escolha pelo que você precisa', 'Atalhos rápidos para resolver o dia.')}${intentTiles()}</section>
     ${bannersView()}
@@ -1865,7 +1876,7 @@ function videoSection() {
   const id = ytId(VITRINE.video); if (!id) return '';
   const ratio = String(VITRINE.videoRatio || '16/9'), [a, b] = ratio.split('/').map(Number), vertical = a && b && a < b;
   return `<section class="demo-video"><span class="eyebrow">Veja em 1 minuto</span><h2>Como o ${esc(BRAND.name)} <em>coloca sua empresa</em> na frente de quem procura</h2>
-    <p>Assista e depois explore a vitrine abaixo.</p>
+    <p>Assista e depois escolha o seu plano e faça o cadastro.</p>
     <div class="yt-box" style="--yt-ratio:${esc(ratio)};--yt-max:${vertical ? '340px' : '880px'}"><button type="button" class="yt-facade" data-yt="${esc(id)}" aria-label="Assistir ao vídeo de apresentação"><img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt="" loading="lazy"><span class="yt-play" aria-hidden="true">▶</span></button></div></section>`;
 }
 
@@ -1874,35 +1885,15 @@ function faqSection() {
   const q = [
     ['É grátis mesmo?', 'Sim. O plano Gratuito não tem custo nem prazo. Os planos pagos são opcionais e nada é cobrado pelo site: a nossa equipe combina tudo com você pelo WhatsApp antes de ativar.'],
     ['Preciso ter CNPJ?', 'Não. Se você tiver CNPJ ou MEI, pode informar. Autônomos e quem ainda não formalizou o negócio também podem se cadastrar.'],
-    ['Quando a minha empresa aparece?', `Esta é uma vitrine com empresas de exemplo. O guia oficial abre em ${lanc}. Quem se cadastra agora já entra no lançamento, depois que a nossa equipe confirmar o seu WhatsApp.`],
+    ['Quando a minha empresa aparece?', (lanc ? `O guia oficial abre em ${lanc}. Quem se cadastra agora já entra no lançamento, depois que a nossa equipe confirmar o seu WhatsApp.` : 'Assim que a nossa equipe confirmar o seu WhatsApp e conferir os dados, a sua empresa é publicada.')],
     ['Posso enviar fotos? Em que ordem aparecem?', 'Pode. No cadastro você envia as fotos do seu plano e escolhe a ordem; a primeira é a capa. Envie só fotos suas ou que você tenha autorização para usar.'],
     ['O que as pessoas veem da minha empresa?', 'Nome, categoria, descrição, horário, endereço e os contatos que você informar, como WhatsApp e telefone. Você escolhe o que preencher.'],
     ['Como corrijo ou removo minha empresa?', 'Pelo WhatsApp do guia, a qualquer momento. Toda ficha tem o link para informar erro ou pedir remoção.']
   ];
-  const wa = guideLink('Olá! Vi a vitrine do Guia Busca e tenho uma dúvida.');
+  const wa = guideLink('Olá! Vi o Guia Busca e tenho uma dúvida.');
   return `<section class="demo-faq" id="duvidas"><span class="eyebrow">Dúvidas comuns</span><h2>Antes de <em>se cadastrar</em></h2>
-    ${q.map(([t, r]) => `<details><summary>${esc(t)}</summary><p>${r.startsWith('Esta é') ? r : esc(r)}</p></details>`).join('')}
-    <div class="demo-final"><a class="btn-solid" href="#perfil" data-go="perfil">Cadastrar minha empresa grátis</a>${wa ? `<a class="btn btn-wa" href="${esc(wa)}" target="_blank" rel="noopener">${icon('whatsapp')}<span>Falar com a equipe</span></a>` : ''}</div></section>`;
-}
-
-function demoVitrine() {
-  if (!MODO_DEMO) return '';
-  const base = demoBase();
-  const tabs = ORDEM.map((id) => `<button type="button" role="tab" class="stage-tab pc-${id}${state.stage === id ? ' on' : ''}" data-stage="${id}" aria-selected="${state.stage === id}">${PLANO_ICO[id]}<span>${esc(PLANOS[id].label)}</span><small>${precoCurto(id)}${PLANOS[id].price ? '/mês' : ''}</small></button>`).join('');
-  return `<section class="demo-hero">
-      <span class="demo-chip">${SVG_STAR} Demonstração interativa</span>
-      <h1>Sua empresa na frente de quem está <em>procurando</em></h1>
-      <p>Este é o ${esc(BRAND.name)} de ${esc(BRAND.city)}. Veja a mesma empresa em cada plano e escolha como você quer aparecer.</p>
-      <div class="demo-cta"><a class="btn-solid" href="#planos" data-go="planos">Ver planos e preços</a><a class="btn-glass" href="#perfil" data-go="perfil">Cadastrar minha empresa</a></div>
-      <ul class="demo-trust"><li>Comece grátis</li><li>Nada é cobrado pelo site</li><li>Confirmação pelo WhatsApp</li></ul>
-    </section>
-    ${videoSection()}
-    ${base ? `<section class="stage" id="demo-stage"><span class="eyebrow">A mesma empresa, quatro planos</span><h2>Veja o que muda para o <em>seu cliente</em></h2>
-      <div class="stage-tabs" role="tablist" aria-label="Planos">${tabs}</div><div class="stage-body swap" id="stage-body">${stageBody(state.stage)}</div></section>` : ''}
-    <section class="demo-plans"><span class="eyebrow">Escolha o seu</span><h2>Planos para cada fase do negócio</h2>${planDeckHTML({ cta: true })}
-      <p class="demo-more"><a href="#planos" data-go="planos">Ver comparação completa →</a></p></section>
-    ${faqSection()}
-    <div class="demo-explore"><span class="eyebrow">Navegue como o cliente</span><h2>Agora explore o guia <em>de verdade</em></h2><p>Toque nas empresas: cada ficha mostra o que o plano dela libera.</p></div>`;
+    ${q.map(([t, r]) => `<details><summary>${esc(t)}</summary><p>${r.startsWith('O guia oficial') || r.startsWith('Assim que') ? r : esc(r)}</p></details>`).join('')}
+    <div class="demo-final"><a class="btn-solid" href="#perfil" data-go="perfil">Escolher meu plano e me cadastrar</a>${wa ? `<a class="btn btn-wa" href="${esc(wa)}" target="_blank" rel="noopener">${icon('whatsapp')}<span>Falar com a equipe</span></a>` : ''}</div></section>`;
 }
 
 function planCallout(e) {
@@ -1917,10 +1908,70 @@ function centerPlanCard() {
   if (track && card && track.scrollWidth > track.clientWidth) track.scrollTo({ left: card.offsetLeft - (track.clientWidth - card.clientWidth) / 2, behavior: 'auto' });
 }
 
+/* ---- Horário rápido do cadastro: botões prontos + ajuste por dia; grava texto simples em #r-hor ---- */
+const HOR_BASE = { on: false, t24: false, wk: [8, 18], sab: [8, 12], dom: null };
+let regHor = { ...HOR_BASE };
+const horT = (h) => { const m = Math.round((h % 1) * 60); return `${String(Math.floor(h)).padStart(2, '0')}:${String(m).padStart(2, '0')}`; };
+const horFrom = (v) => { const m = /^(\d{1,2}):(\d{2})$/.exec(v || ''); return m ? Number(m[1]) + Number(m[2]) / 60 : null; };
+const horFmt = (h) => { const m = Math.round((h % 1) * 60); return `${Math.floor(h)}h${m ? String(m).padStart(2, '0') : ''}`; };
+const horRng = (r) => (r ? `${horFmt(r[0])} às ${horFmt(r[1])}` : 'fechado');
+const horSame = (a, b) => (!a && !b) || (!!a && !!b && a[0] === b[0] && a[1] === b[1]);
+function horErro(h = regHor) { return h.on && !h.t24 && ['wk', 'sab', 'dom'].some((d) => h[d] && !(h[d][1] > h[d][0])); }
+function horTexto(h = regHor) {
+  if (!h.on) return '';
+  if (h.t24) return 'Aberto 24 horas';
+  const { wk, sab, dom } = h;
+  if (!wk && !sab && !dom) return '';
+  if (wk && horSame(wk, sab) && horSame(wk, dom)) return `Todos os dias ${horRng(wk)}`;
+  if (horSame(wk, sab)) return `Seg a sáb ${horRng(wk)}, dom ${horRng(dom)}`;
+  return `Seg a sex ${horRng(wk)}, sáb ${horRng(sab)}, dom ${horRng(dom)}`;
+}
+function horSync(keepRows) {
+  const box = $('#hor-box'); if (!box) return;
+  const err = horErro(), txt = err ? '' : horTexto();
+  box.classList.toggle('off', !regHor.on || regHor.t24);
+  box.querySelectorAll('.hor-row').forEach((row) => {
+    const d = row.dataset.d, r = regHor[d], closed = !r;
+    row.classList.toggle('closed', closed);
+    row.querySelector('[data-hc]').checked = closed;
+    if (!keepRows) { row.querySelector('[data-ha]').value = r ? horT(r[0]) : ''; row.querySelector('[data-hf]').value = r ? horT(r[1]) : ''; }
+    row.querySelectorAll('input[type=time]').forEach((i) => { i.disabled = regHor.t24; });
+    row.querySelector('[data-hc]').disabled = regHor.t24;
+  });
+  box.querySelectorAll('[data-hor]').forEach((b) => {
+    const k = b.dataset.hor;
+    const on = regHor.on && (k === '24h' ? regHor.t24 : !regHor.t24 && ((k === 'sexta' && txt === 'Seg a sex 8h às 18h, sáb fechado, dom fechado') || (k === 'sabado' && txt === 'Seg a sáb 8h às 18h, dom fechado') || (k === 'todos' && txt === 'Todos os dias 8h às 20h')));
+    b.setAttribute('aria-pressed', String(!!on));
+  });
+  const sum = $('#hor-sum');
+  sum.className = `hor-sum ${err ? 'err' : txt ? 'ok' : ''}`;
+  sum.textContent = err ? 'Confira: o horário de fechar precisa ser depois do de abrir.' : txt ? `Vai aparecer assim: ${txt}` : 'Não informado. Toque em um horário pronto ou ajuste por dia.';
+  const hid = $('#r-hor'); if (hid) hid.value = txt.slice(0, 80);
+  sendPrevia();
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest?.('[data-hor]'); if (!b) return;
+  const PRE = { sexta: { wk: [8, 18], sab: null, dom: null }, sabado: { wk: [8, 18], sab: [8, 18], dom: null }, todos: { wk: [8, 20], sab: [8, 20], dom: [8, 20] } };
+  const k = b.dataset.hor;
+  regHor = k === 'limpar' ? { ...HOR_BASE } : k === '24h' ? { ...HOR_BASE, on: true, t24: true } : { ...HOR_BASE, on: true, ...PRE[k] };
+  horSync();
+});
+const horEdit = (ev) => {
+  const row = ev.target.closest?.('.hor-row'); if (!row) return;
+  const d = row.dataset.d, closed = row.querySelector('[data-hc]').checked;
+  const a = horFrom(row.querySelector('[data-ha]').value), f = horFrom(row.querySelector('[data-hf]').value);
+  if (regHor.t24) regHor = { ...HOR_BASE };
+  regHor.on = true;
+  regHor[d] = closed ? null : [a ?? 8, f ?? 18];
+  horSync(ev.target.matches('input[type=time]'));
+};
+document.addEventListener('input', horEdit);
+document.addEventListener('change', horEdit);
+
 let previaTimer = 0;
 const previaDados = () => {
   const v = (sel) => ($(sel)?.value || '').trim();
-  return { nome: v('#r-n'), categoria: $('#r-c')?.value || '', bairro: v('#r-bairro'), endereco: v('#r-end'), servicos: v('#r-serv'), descricao: v('#r-desc'), telefone: v('#r-tel'), whatsapp: v('#r-w'), site: v('#r-site'), instagram: v('#r-ig'), plano: state.plano, fotos: regFotos.map((f) => f.url) };
+  return { nome: v('#r-n'), categoria: $('#r-c')?.value || '', bairro: v('#r-bairro'), endereco: v('#r-end'), servicos: v('#r-serv'), descricao: v('#r-desc'), telefone: v('#r-tel'), whatsapp: v('#r-w'), site: v('#r-site'), instagram: v('#r-ig'), plano: state.plano, hor: (regHor.on && !horErro()) ? { t24: regHor.t24, wk: regHor.wk, sab: regHor.sab, dom: regHor.dom } : null, fotos: regFotos.map((f) => f.url) };
 };
 function sendPrevia() {
   clearTimeout(previaTimer);
@@ -2090,6 +2141,7 @@ function profileView() {
   <section class="section" style="padding-top:26px">
     <span class="eyebrow">Para empresas locais</span>
     <div class="section-head"><div><h2>Faça sua empresa <em>ser encontrada</em></h2><p>Envie seus dados. Nossa equipe confirma o WhatsApp antes de publicar.</p></div></div>
+    ${videoSection()}
     <div class="deck-head"><span class="step-n">1</span><div><h3>Escolha como sua empresa vai aparecer</h3><p>Você pode começar pelo plano que fizer sentido e trocar depois. Nada é cobrado pelo site.</p></div></div>
     ${planDeckHTML({ pick: true })}
     <div class="deck-head"><span class="step-n">2</span><div><h3>Conte sobre a empresa</h3><p>Leva menos de um minuto. O resto você completa depois.</p></div></div>
@@ -2098,7 +2150,7 @@ function profileView() {
         <div id="form-msg" role="status">
           ${state.prefill?.nome ? `<div class="notice prefill">Você está solicitando a reivindicação do perfil de <strong>${esc(state.prefill.nome)}</strong>. O acesso só será liberado depois da confirmação pela equipe do Guia Busca.</div>` : ''}
           ${state.error ? '<div class="notice err">Não foi possível enviar agora. Tente novamente em instantes.</div>' : ''}
-          ${state.sent ? `<div class="notice ok">${state.prefill?.origem === 'reivindicacao' ? 'Solicitação de reivindicação recebida. Nossa equipe entrará em contato para confirmar sua relação com a empresa antes de liberar qualquer alteração.' : `Cadastro recebido (plano ${esc(PLANOS[state.planoEnviado]?.label || 'Gratuito')}${state.planoEnviado && state.planoEnviado !== 'gratis' && state.periodoEnviado > 1 ? `, ${esc(PERIODOS.find((o) => o.meses === state.periodoEnviado)?.label.toLowerCase() || '')}` : ''}). ${MODO_DEMO ? `Vamos confirmar o WhatsApp e deixar seu perfil pronto para o lançamento do guia oficial em ${esc(VITRINE.lancamento)}.` : 'Vamos confirmar o WhatsApp e publicar seu perfil em até 1 dia útil.'}${state.fotosAviso ? ` ${esc(state.fotosAviso)}` : ''}${avisoCadastroWA()}`}</div>` : ''}
+          ${state.sent ? `<div class="notice ok">${state.prefill?.origem === 'reivindicacao' ? 'Solicitação de reivindicação recebida. Nossa equipe entrará em contato para confirmar sua relação com a empresa antes de liberar qualquer alteração.' : `Cadastro recebido (plano ${esc(PLANOS[state.planoEnviado]?.label || 'Gratuito')}${state.planoEnviado && state.planoEnviado !== 'gratis' && state.periodoEnviado > 1 ? `, ${esc(PERIODOS.find((o) => o.meses === state.periodoEnviado)?.label.toLowerCase() || '')}` : ''}). ${VITRINE.lancamento ? `Vamos confirmar o WhatsApp e deixar seu perfil pronto para o lançamento do guia oficial em ${esc(VITRINE.lancamento)}.` : 'Vamos confirmar o WhatsApp e publicar seu perfil em até 1 dia útil.'}${state.fotosAviso ? ` ${esc(state.fotosAviso)}` : ''}${avisoCadastroWA()}`}</div>` : ''}
         </div>
         <label>Nome da empresa<input id="r-n" required maxlength="80" autocomplete="organization" value="${esc(state.prefill?.nome || '')}" placeholder="Ex.: Padaria Pão de Praça" aria-describedby="r-n-err"><small class="field-err" id="r-n-err" role="alert" hidden></small></label>
         <label>Categoria<select id="r-c">${CATEGORIAS.map((c) => `<option>${esc(c.nome)}</option>`).join('')}</select></label>
@@ -2111,7 +2163,21 @@ function profileView() {
           <p class="more-hint">Quanto mais você informar, mais rápido seu perfil fica pronto. Pode pular e completar depois.</p>
           <label>Bairro<input id="r-bairro" maxlength="60" placeholder="Ex.: Centro"></label>
           <label>Endereço<input id="r-end" maxlength="120" autocomplete="street-address" placeholder="Rua, número"></label>
-          <label>Horário de funcionamento<input id="r-hor" maxlength="80" placeholder="Ex.: seg a sex 8h às 18h, sáb 8h às 12h"></label>
+          <div class="hor-box off" id="hor-box">
+            <div class="hor-title">Horário de funcionamento</div>
+            <div class="hor-chips" role="group" aria-label="Horários prontos">
+              <button type="button" data-hor="sexta">Seg a sex · 8h às 18h</button>
+              <button type="button" data-hor="sabado">Seg a sáb · 8h às 18h</button>
+              <button type="button" data-hor="todos">Todos os dias · 8h às 20h</button>
+              <button type="button" data-hor="24h">24 horas</button>
+              <button type="button" data-hor="limpar">Não informar</button>
+            </div>
+            <div class="hor-rows">
+              ${[['wk', 'Seg a sex'], ['sab', 'Sábado'], ['dom', 'Domingo']].map(([d, l]) => `<div class="hor-row" data-d="${d}"><span class="hor-day">${l}</span><input type="time" data-ha aria-label="${l}: abre às" step="900"><span class="hor-as">às</span><input type="time" data-hf aria-label="${l}: fecha às" step="900"><label class="hor-closed"><input type="checkbox" data-hc>Fechado</label></div>`).join('')}
+            </div>
+            <div class="hor-sum" id="hor-sum" role="status">Não informado. Toque em um horário pronto ou ajuste por dia.</div>
+            <input type="hidden" id="r-hor">
+          </div>
           <label>O que você oferece<input id="r-serv" maxlength="200" placeholder="Ex.: pães, bolos, salgados"></label>
           <label>Conte em uma frase sobre a empresa<textarea id="r-desc" maxlength="300" rows="2" placeholder="Ex.: Padaria artesanal desde 2010."></textarea></label>
           <label>Telefone fixo (se tiver)<input id="r-tel" type="tel" inputmode="tel" maxlength="16" placeholder="(19) 3456-0000"></label>
@@ -2131,6 +2197,7 @@ function profileView() {
         <div class="how-step"><b>3</b><div><strong>Seu perfil entra no ar</strong><span>Em até 1 dia útil, com as suas fotos e horários.</span></div></div>
       </aside>
     </div>
+    ${faqSection()}
   </section>`;
 }
 
@@ -2153,7 +2220,6 @@ function claimBlock(e) {
   if (e.verified) return `<div class="claim small"><span>Perfil confirmado pela empresa.</span>${errorLink}</div>`;
   return `<div class="claim"><strong>Você é o responsável por esta empresa?</strong>
     <p>Solicite a reivindicação deste perfil. A equipe do ${esc(BRAND.name)} confirmará sua relação com a empresa antes de liberar qualquer alteração.</p>
-    ${MODO_DEMO ? '<p class="muted"><strong>Modo demonstração:</strong> esta solicitação é apenas ilustrativa e não altera os dados fictícios.</p>' : ''}
     <div class="claim-actions">
       ${claim ? `<a class="btn btn-claim" data-track-claim="${esc(e.id)}" href="${esc(claim)}" target="_blank" rel="noopener">${icon('store')}<span>Reivindicar este perfil</span></a>` : `<button class="btn btn-claim" type="button" data-claim="${esc(e.id)}">${icon('store')}<span>Reivindicar este perfil</span></button>`}
       ${errorLink}
@@ -2186,8 +2252,6 @@ function sheetHTML(e) {
         </div>
       </div>
       <div class="sheet-info">
-        ${MODO_DEMO && !pv ? planCallout(e) : ''}
-        ${ilusNote(e)}
         <div class="eyebrow">${esc(e.cat)}${e.sub ? ` · ${esc(e.sub)}` : ''}</div>
         <h2 id="sheet-title">${esc(e.name)}</h2>
         <div class="category-line">${ratingLabel(e)} · ${esc(e.bairro)}</div>
@@ -2359,8 +2423,8 @@ function render() {
   document.body.dataset.view = state.view;
   $('#view').innerHTML = (VIEWS[state.view] || homeView)();
   $('#nav').innerHTML = TABS.map(([id, label, ico]) => `<button data-go="${id}" aria-current="${state.view === id ? 'page' : 'false'}">${icon(ico)}${label}</button>`).join('');
-  $('#demo-note').hidden = !MODO_DEMO;
-  if (state.view === 'perfil') { centerPlanCard(); requestAnimationFrame(fitPrevia); }
+  $('#demo-note').hidden = true;
+  if (state.view === 'perfil') { centerPlanCard(); horSync(); requestAnimationFrame(fitPrevia); }
   if (state.view === 'inicio') stageAuto();
   if (new URLSearchParams(location.search).has('debug')) { const n = $('#source-note'); n.hidden = false; n.textContent = `Fonte: ${window.__source || 'dados locais'} · ${COMPANIES.length} empresas`; }
 }
@@ -2621,12 +2685,6 @@ $('#view').innerHTML = '<div class="loading">Carregando empresas...</div>';
   if (MODO_DEMO) {
     document.body.classList.add('is-demo');
     const rb = document.createElement('meta'); rb.name = 'robots'; rb.content = 'noindex,nofollow'; document.head.appendChild(rb);   // vitrine não deve aparecer no Google
-    const bar = document.createElement('div'); bar.className = 'demo-bar';
-    bar.innerHTML = `<span>${SVG_STAR} Demonstração interativa do ${esc(BRAND.name)}</span><a href="#planos" data-go="planos">Ver planos</a>`;
-    document.body.prepend(bar);
-    const fab = document.createElement('a'); fab.className = 'demo-fab'; fab.href = '#perfil'; fab.dataset.go = 'perfil';
-    fab.innerHTML = `${icon('store')}<span>Quero minha empresa aqui</span>`;
-    document.body.appendChild(fab);
   }
 })();
 
@@ -2677,7 +2735,7 @@ function previaRaw(d) {
     descricao: d.descricao || 'Aqui entra a descrição da sua empresa: o que vocês fazem, os diferenciais e como atender melhor quem procura.',
     servicos: servicos.length ? servicos : ['Serviço 1', 'Serviço 2', 'Serviço 3'],
     bairro: d.bairro || 'Centro', endereco: d.endereco || 'Rua Exemplo, 123',
-    horarios: { seg_sex: [7, 22], sab: [7, 22], dom: [7, 22] },
+    horarios: d.hor ? (d.hor.t24 ? '24h' : { seg_sex: d.hor.wk, sab: d.hor.sab, dom: d.hor.dom }) : { seg_sex: [7, 22], sab: [7, 22], dom: [7, 22] },
     telefone: d.telefone || '(19) 3456-0000', whatsapp: digits(d.whatsapp) || '5519999999999',
     plano, fotos: (d.fotos || []).length || PLANOS[plano].photos, ativo: true, verificado: !!f.selo,
     entrega: f.entrega ? { tempo: '30–40 min', frete: 0 } : undefined,

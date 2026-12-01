@@ -119,6 +119,33 @@ export function parseHorario(valor) {
   return [ab, fe];
 }
 
+// Lê o texto gerado pelo seletor de horário do cadastro, ex.: "Seg a sex 8h às 18h, sáb 8h às 12h, dom fechado",
+// "Seg a sáb 8h às 18h, dom fechado", "Todos os dias 8h às 20h" ou "Aberto 24 horas".
+// Devolve { seg_sex, sab, dom } (cada um [abre, fecha] ou null), '24h', ou false se não reconhecer.
+export function parseSemana(texto) {
+  const v = norm(texto);
+  if (!v) return undefined;
+  if (/24\s*h|24 horas/.test(v)) return '24h';
+  const out = { seg_sex: null, sab: null, dom: null };
+  let achou = false;
+  for (const parte of v.split(/[,;·]/)) {
+    const t = parte.trim();
+    if (!t) continue;
+    let dias;
+    if (/^todos os dias/.test(t)) dias = ['seg_sex', 'sab', 'dom'];
+    else if (/^seg\w*\s*a\s*sab/.test(t)) dias = ['seg_sex', 'sab'];
+    else if (/^seg\w*\s*a\s*sex/.test(t)) dias = ['seg_sex'];
+    else if (/^sab/.test(t)) dias = ['sab'];
+    else if (/^dom/.test(t)) dias = ['dom'];
+    else return false;
+    const r = /fechad/.test(t) ? null : parseHorario(t.replace(/^[^\d]*/, ''));
+    if (!(r === null || Array.isArray(r))) return false;
+    dias.forEach((d) => { out[d] = r; });
+    achou = true;
+  }
+  return achou ? out : false;
+}
+
 export function formataTelefone(d) {
   if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
   if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
