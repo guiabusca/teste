@@ -1128,6 +1128,11 @@ const PREVIA = new URLSearchParams(location.search).has('previa');
 const PREVIA_ID = '__previa';
 let PREVIA_FOTOS = [];
 const previaPlaceholder = (i) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#17396b'/><stop offset='1' stop-color='#102448'/></linearGradient></defs><rect width='800' height='600' fill='url(#g)'/><g fill='none' stroke='#f4a488' stroke-width='10' stroke-linejoin='round' transform='translate(305 150) scale(3.1)'><path d='M32 52s14-12.2 14-24a14 14 0 1 0-28 0c0 11.8 14 24 14 24Z'/></g><circle cx='400' cy='233' r='22' fill='#f4a488'/><text x='400' y='520' text-anchor='middle' font-family='sans-serif' font-size='34' fill='#fff' opacity='.8'>Sua foto ${i + 1}</text></svg>`)}`;
+/* Foto ainda não publicada (404): mostra uma imagem neutra em vez do ícone de imagem quebrada. */
+document.addEventListener('error', (ev) => {
+  const t = ev.target;
+  if (t && t.tagName === 'IMG' && !t.dataset.semFoto && /(^|\/)images\//.test(t.getAttribute('src') || '')) { t.dataset.semFoto = '1'; t.addEventListener('load', () => t.classList.remove('broken'), { once: true }); t.src = previaPlaceholder(0); }
+}, true);
 const fotoSrc = (e, i) => (e.id === PREVIA_ID ? (PREVIA_FOTOS[i] || previaPlaceholder(i)) : urlFoto(e.id, i, e.ver));
 
 /* ==========================================================================
