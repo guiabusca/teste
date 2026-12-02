@@ -252,6 +252,35 @@ body.previa .sheet-info a,body.previa .sheet-actions{pointer-events:none}
 .hor-box.off .hor-rows{opacity:.55}
 .hor-sum{margin-top:12px;font-size:.82rem;font-weight:700;color:var(--muted)}.hor-sum.ok{color:var(--navy,#102448)}.hor-sum.err{color:#b4281e}
 :root[data-theme=dark] .hor-sum.ok{color:#d6e2ff}
+.vid-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.16);color:#fff;font:inherit;font-weight:800;font-size:.8rem;cursor:pointer;white-space:nowrap}
+.vid-btn[hidden]{display:none}
+.vid-strip{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:calc(100% - 28px);margin:12px 14px 0;padding:10px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 6px 18px rgba(16,36,72,.08);cursor:pointer}
+.vid-strip:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.vid-thumb{position:relative;flex:none;width:112px;height:63px;border-radius:10px;overflow:hidden;background:var(--navy)}
+.vid-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.vid-thumb i{position:absolute;inset:0;margin:auto;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.95);color:var(--coral);display:grid;place-items:center;font-style:normal;font-size:12px;padding-left:2px}
+.vid-txt{display:grid;gap:2px;min-width:0}.vid-txt strong{font-size:.95rem;color:var(--text)}.vid-txt small{color:var(--muted);font-size:.8rem}
+.vid-go{margin-left:auto;color:var(--coral);font-weight:800;font-size:1.4rem}
+@media(min-width:900px){.vid-strip{max-width:720px;margin-left:auto;margin-right:auto}}
+.vid-head{text-align:center;padding:4px 8px 0}.vid-head h3{margin:0 0 4px;font-family:var(--display);font-size:1.3rem;line-height:1.2;color:var(--text)}.vid-head h3 em{color:var(--coral)}.vid-head p{margin:0;color:var(--muted);font-size:.9rem}
+.vid-btn svg{width:16px;height:16px;flex:none}
+.vid-lbl{display:none}
+@media(min-width:560px){.vid-lbl{display:inline}}
+.vid-modal{position:fixed;inset:0;z-index:100000;background:rgba(9,18,37,.78);display:grid;place-items:center;padding:16px;overflow:auto}
+.vid-box{position:relative;width:min(100%,var(--vid-max,860px));background:var(--surface,#fff);border-radius:20px;padding:12px;display:grid;gap:12px}
+.vid-frame{aspect-ratio:var(--yt-ratio,16/9);max-height:66vh;width:100%;border-radius:14px;overflow:hidden;background:#000;margin:0 auto}
+.vid-frame iframe{width:100%;height:100%;border:0;display:block}
+.vid-x{position:absolute;right:8px;top:-14px;width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:#102448;font-size:22px;line-height:1;box-shadow:0 6px 16px rgba(0,0,0,.3);cursor:pointer;z-index:2}
+.vid-cta{justify-self:center}
+.claim-find{margin:0 0 22px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.claim-find-head strong{font-size:1.02rem}.claim-find-head p{margin:4px 0 12px;color:var(--muted);font-size:.9rem}
+.claim-q input{width:100%}
+.claim-res{display:grid;gap:8px;margin-top:10px}
+.claim-item{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.claim-item small{display:block;color:var(--muted)}
+.claim-item .btn{flex:none;min-height:40px;padding:8px 14px;font-size:.84rem}
+.claim-none{margin:0;color:var(--muted);font-size:.9rem}
+.claim.small button.link-quiet{background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer;color:inherit}
 .more-info{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px;background:var(--bg)}
 .more-info summary{cursor:pointer;font-weight:800;min-height:28px}.more-info summary small{color:var(--muted);font-weight:600}
 .more-info label{display:block;margin-top:10px}
@@ -1112,6 +1141,7 @@ body.is-demo .sheet-gallery{position:relative}
     </a>
     <div class="header-tools">
       <div class="city-chip" id="city-wrap"><strong id="city-chip">Iracemápolis</strong></div>
+      <button class="vid-btn" id="vid-btn" type="button" hidden aria-label="Ver o vídeo: como funciona"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><span class="vid-lbl">Como funciona</span></button>
       <button class="icon-btn" id="theme-toggle" type="button"></button>
     </div>
   </div>
@@ -1134,6 +1164,7 @@ import { carregarNegocios, carregarConteudo, registrarContato, registrarVisita, 
 import { BRAND, CIDADES, CATEGORIAS, INTENCOES, PLANOS, PERIODOS, precoPeriodo, MENSAGENS_CLIENTE_PADRAO, preencherMensagem, SINONIMOS, MODO_DEMO, BUSCAS_POPULARES } from './config.js';
 import * as CFG from './config.js';
 // Vitrine (só aparece no modo demonstração). Tudo opcional: preencha VITRINE no config.js para ligar o vídeo.
+const REIV = CFG.REIVINDICACAO !== false; // interruptor no config.js: false esconde a reivindicação de perfis
 const VITRINE = { video: '', videoRatio: '16/9', lancamento: '01/01/2027', ...(CFG.VITRINE || {}) };
 
 /* Prévia da ficha no cadastro: a página abre a si mesma num quadro (?previa=1) e mostra a ficha REAL da empresa,
@@ -1655,7 +1686,7 @@ function storiesRail() {
 }
 
 function quickHome() {
-  return `${modoToggle()}${globalSearch({ button: false })}
+  return `${modoToggle()}${globalSearch({ button: false })}${videoStrip()}
   <div class="chip-row quick-intents" role="group" aria-label="Atalhos rápidos">${['perto', 'delivery', 'emergencia', 'entregagratis'].map((id) => INTENCOES.find((x) => x.id === id)).filter(Boolean).map((x) => `<button class="filter-chip filter-${x.id}" data-intent="${x.id}" aria-pressed="${state.intent === x.id}">${emo(x.id)}<span>${esc(x.label)}</span></button>`).join('')}</div>
   ${storiesRail()}
   <div class="chip-row quick-cats" role="group" aria-label="Filtrar por categoria"><button class="cat-chip" data-clear-cat aria-pressed="${!state.cat}"><span>Tudo</span></button>${CATEGORIAS.map((c) => `<button class="cat-chip" data-cat="${c.id}" aria-pressed="${state.cat === c.id}">${emo(c.id)}${esc(c.nome)}</button>`).join('')}</div>
@@ -1673,7 +1704,7 @@ function homeView() {
   }
   const featured = COMPANIES.filter((e) => e.plan === 'premium' || e.plan === 'destaque').slice(0, 6);
   const shown = featured.length ? featured : filtered().slice(0, 6);
-  return `${modoToggle()}${heroView()}
+  return `${modoToggle()}${heroView()}${videoStrip()}
     <section class="section"><div class="section-head"><div><h2>Explore por <em>categoria</em></h2><p>Do essencial ao especial, tudo organizado.</p></div></div>${categoryTiles()}</section>
     <section class="section">${sectionHead('Escolha pelo que você precisa', 'Atalhos rápidos para resolver o dia.')}${intentTiles()}</section>
     ${bannersView()}
@@ -1880,6 +1911,20 @@ function videoSection() {
     <div class="yt-box" style="--yt-ratio:${esc(ratio)};--yt-max:${vertical ? '340px' : '880px'}"><button type="button" class="yt-facade" data-yt="${esc(id)}" aria-label="Assistir ao vídeo de apresentação"><img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt="" loading="lazy"><span class="yt-play" aria-hidden="true">▶</span></button></div></section>`;
 }
 
+function videoStrip() {
+  const id = ytId(VITRINE.video); if (!id) return '';
+  return `<button class="vid-strip" type="button" data-vid aria-label="Ver o vídeo: como funciona">
+    <span class="vid-thumb"><img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt="" loading="lazy"><i aria-hidden="true">▶</i></span>
+    <span class="vid-txt"><strong>Veja como funciona</strong><small>Vídeo de 1 minuto para quem tem empresa</small></span><span class="vid-go" aria-hidden="true">›</span></button>`;
+}
+
+function claimFindSection() {
+  if (!REIV) return '';
+  return `<section class="claim-find"><div class="claim-find-head"><strong>Sua empresa já aparece no guia?</strong><p>Busque pelo nome e peça para assumir o perfil. A nossa equipe confirma a sua ligação com a empresa antes de liberar qualquer alteração.</p></div>
+    <label class="claim-q"><span class="sr-only">Buscar empresa pelo nome</span><input id="claim-q" type="search" autocomplete="off" placeholder="Digite o nome da sua empresa" maxlength="60"></label>
+    <div class="claim-res" id="claim-res" aria-live="polite"></div></section>`;
+}
+
 function faqSection() {
   const lanc = esc(VITRINE.lancamento || '');
   const q = [
@@ -1965,6 +2010,15 @@ const horEdit = (ev) => {
   regHor[d] = closed ? null : [a ?? 8, f ?? 18];
   horSync(ev.target.matches('input[type=time]'));
 };
+document.addEventListener('input', (ev) => {
+  const q = ev.target.closest?.('#claim-q'); if (!q) return;
+  const box = $('#claim-res'), t = norm(q.value).trim();
+  if (t.length < 2) { box.innerHTML = ''; return; }
+  const lista = COMPANIES.filter((c) => !c.verified && c.id !== PREVIA_ID && norm(c.name).includes(t)).slice(0, 5);
+  box.innerHTML = lista.length
+    ? lista.map((c) => `<div class="claim-item"><span><strong>${esc(c.name)}</strong><small>${esc(c.cat || '')}${c.bairro ? ' · ' + esc(c.bairro) : ''}</small></span><button class="btn btn-claim" type="button" data-claim="${esc(c.id)}">É minha empresa</button></div>`).join('')
+    : '<p class="claim-none">Não encontramos. Se a sua empresa ainda não está no guia, faça o cadastro abaixo.</p>';
+});
 document.addEventListener('input', horEdit);
 document.addEventListener('change', horEdit);
 
@@ -2141,7 +2195,7 @@ function profileView() {
   <section class="section" style="padding-top:26px">
     <span class="eyebrow">Para empresas locais</span>
     <div class="section-head"><div><h2>Faça sua empresa <em>ser encontrada</em></h2><p>Envie seus dados. Nossa equipe confirma o WhatsApp antes de publicar.</p></div></div>
-    ${videoSection()}
+    ${claimFindSection()}
     <div class="deck-head"><span class="step-n">1</span><div><h3>Escolha como sua empresa vai aparecer</h3><p>Você pode começar pelo plano que fizer sentido e trocar depois. Nada é cobrado pelo site.</p></div></div>
     ${planDeckHTML({ pick: true })}
     <div class="deck-head"><span class="step-n">2</span><div><h3>Conte sobre a empresa</h3><p>Leva menos de um minuto. O resto você completa depois.</p></div></div>
@@ -2214,16 +2268,12 @@ function hoursRows(e) {
 function claimBlock(e) {
   const base = (BRAND.siteUrl || location.origin).replace(/\/$/, '');
   const ficha = `${base}/#empresa/${e.id}`;
-  const claim = guideLink(`Olá! Quero reivindicar o perfil de "${e.name}" no ${BRAND.name} ${BRAND.city}. Entendo que a solicitação será analisada e que nenhuma alteração será liberada antes da confirmação. ${ficha}`);
   const error = guideLink(`Olá! Quero corrigir ou remover as informações de "${e.name}" no ${BRAND.name} ${BRAND.city}. ${ficha}`);
   const errorLink = `<a class="link-quiet" href="${esc(error || 'privacidade.html')}" target="_blank" rel="noopener">Informar erro ou pedir remoção</a>`;
   if (e.verified) return `<div class="claim small"><span>Perfil confirmado pela empresa.</span>${errorLink}</div>`;
-  return `<div class="claim"><strong>Você é o responsável por esta empresa?</strong>
-    <p>Solicite a reivindicação deste perfil. A equipe do ${esc(BRAND.name)} confirmará sua relação com a empresa antes de liberar qualquer alteração.</p>
-    <div class="claim-actions">
-      ${claim ? `<a class="btn btn-claim" data-track-claim="${esc(e.id)}" href="${esc(claim)}" target="_blank" rel="noopener">${icon('store')}<span>Reivindicar este perfil</span></a>` : `<button class="btn btn-claim" type="button" data-claim="${esc(e.id)}">${icon('store')}<span>Reivindicar este perfil</span></button>`}
-      ${errorLink}
-    </div></div>`;
+  // Reivindicação: só um link discreto; o fluxo completo fica na página "Para empresas".
+  const dono = REIV ? `<span>É o dono? <button class="link-quiet" type="button" data-claim="${esc(e.id)}">Reivindique este perfil</button></span>` : '';
+  return `<div class="claim small">${dono}${errorLink}</div>`;
 }
 
 function sheetHTML(e) {
@@ -2424,6 +2474,7 @@ function render() {
   $('#view').innerHTML = (VIEWS[state.view] || homeView)();
   $('#nav').innerHTML = TABS.map(([id, label, ico]) => `<button data-go="${id}" aria-current="${state.view === id ? 'page' : 'false'}">${icon(ico)}${label}</button>`).join('');
   $('#demo-note').hidden = true;
+  $('#vid-btn').hidden = !ytId(VITRINE.video);
   if (state.view === 'perfil') { centerPlanCard(); horSync(); requestAnimationFrame(fitPrevia); }
   if (state.view === 'inicio') stageAuto();
   if (new URLSearchParams(location.search).has('debug')) { const n = $('#source-note'); n.hidden = false; n.textContent = `Fonte: ${window.__source || 'dados locais'} · ${COMPANIES.length} empresas`; }
@@ -2488,7 +2539,7 @@ document.addEventListener('click', (event) => {
   }
 
   const claimBtn = t.closest('[data-claim]');
-  if (claimBtn) { const c = COMPANIES.find((x) => x.id === claimBtn.dataset.claim); state.prefill = { nome: c?.name || '', origem: 'reivindicacao' }; closeCompany({ fromRoute: true }); return navigate('perfil'); }
+  if (claimBtn) { const c = COMPANIES.find((x) => x.id === claimBtn.dataset.claim); state.prefill = { nome: c?.name || '', origem: 'reivindicacao' }; closeCompany({ fromRoute: true }); if (state.view === 'perfil') { state.sent = false; render(); requestAnimationFrame(() => { const r = $('#r-n'); r?.scrollIntoView({ block: 'center' }); r?.focus({ preventScroll: true }); }); return; } return navigate('perfil'); }
 
   const pop = t.closest('[data-q]');
   if (pop) { state.q = pop.dataset.q; state.view = 'buscar'; render(); pushRoute('push'); return scrollTo({ top: 0 }); }
@@ -2624,6 +2675,18 @@ document.addEventListener('click', (event) => {
   if (pv) { state.pvDevice = pv.dataset.pv; paintPreview(); return; }
 });
 document.addEventListener('click', (event) => {
+  if (event.target.closest('#vid-btn, [data-vid]')) {
+    const id = ytId(VITRINE.video); if (!id) return;
+    const ratio = String(VITRINE.videoRatio || '16/9'), [ra, rb] = ratio.split('/').map(Number), vertical = ra && rb && ra < rb;
+    const m = document.createElement('div'); m.className = 'vid-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Como o Guia Busca funciona');
+    m.innerHTML = `<div class="vid-box" style="--yt-ratio:${esc(ratio)};--vid-max:${vertical ? '400px' : '960px'}"><button class="vid-x" type="button" aria-label="Fechar vídeo">×</button><div class="vid-head"><h3>Tem uma empresa? <em>Veja como aparecer</em></h3><p>Em 1 minuto você entende como funciona e se cadastra de graça.</p></div><div class="vid-frame"><iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}?autoplay=1&rel=0&playsinline=1" title="Como o Guia Busca funciona" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><a class="btn btn-solid vid-cta" href="#perfil" data-go="perfil">Cadastrar minha empresa</a></div>`;
+    document.body.appendChild(m);
+    const fechar = () => { m.remove(); document.removeEventListener('keydown', esc2); };
+    const esc2 = (k) => { if (k.key === 'Escape') fechar(); };
+    m.addEventListener('click', (e2) => { if (e2.target === m || e2.target.closest('.vid-x') || e2.target.closest('.vid-cta')) fechar(); });
+    document.addEventListener('keydown', esc2);
+    return;
+  }
   const y = event.target.closest('[data-yt]'); if (!y) return;
   const box = y.closest('.yt-box'); if (!box) return;
   box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(y.dataset.yt)}?autoplay=1&rel=0&modestbranding=1" title="Vídeo de apresentação do ${esc(BRAND.name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;

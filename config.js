@@ -270,3 +270,16 @@ export function precoPeriodo(planoId, meses = 1) {
   const total = Math.round(bruto * (1 - per.desconto / 100) * 100) / 100;
   return { meses: per.meses, label: per.label, desconto: per.desconto, total, economia: Math.round((bruto - total) * 100) / 100, mensal: total / per.meses, porDia: total / (per.meses * 30) };
 }
+
+// Página "Para empresas": vídeo de apresentação e data do lançamento (iguais no demo e no guia principal).
+// video: link ou código do vídeo no YouTube ("" oculta a seção) · videoRatio: "16/9" horizontal ou "9/16" vertical
+// lancamento: "DD/MM/AAAA" mostra o texto de pré-lançamento no cadastro; apague (deixe "") depois que o guia estiver no ar.
+export const VITRINE = {
+  video: "R0Jj_6E4qk0",
+  videoRatio: "9/16",
+  lancamento: "01/01/2027"
+};
+
+// Reivindicação de perfis: true mostra o link "É o dono? Reivindique" nas fichas e a busca na página "Para empresas";
+// false esconde os dois (o link "Informar erro ou pedir remoção" continua, por causa da LGPD).
+export const REIVINDICACAO = true;
