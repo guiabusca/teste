@@ -254,14 +254,21 @@ body.previa .sheet-info a,body.previa .sheet-actions{pointer-events:none}
 :root[data-theme=dark] .hor-sum.ok{color:#d6e2ff}
 .vid-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.16);color:#fff;font:inherit;font-weight:800;font-size:.8rem;cursor:pointer;white-space:nowrap}
 .vid-btn[hidden]{display:none}
-.vid-strip{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:calc(100% - 28px);margin:12px 14px 0;padding:10px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 6px 18px rgba(16,36,72,.08);cursor:pointer}
-.vid-strip:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
-.vid-thumb{position:relative;flex:none;width:112px;height:63px;border-radius:10px;overflow:hidden;background:var(--navy)}
-.vid-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.vid-thumb i{position:absolute;inset:0;margin:auto;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.95);color:var(--coral);display:grid;place-items:center;font-style:normal;font-size:12px;padding-left:2px}
-.vid-txt{display:grid;gap:2px;min-width:0}.vid-txt strong{font-size:.95rem;color:var(--text)}.vid-txt small{color:var(--muted);font-size:.8rem}
-.vid-go{margin-left:auto;color:var(--coral);font-weight:800;font-size:1.4rem}
-@media(min-width:900px){.vid-strip{max-width:720px;margin-left:auto;margin-right:auto}}
+.vid-fab{position:fixed;z-index:40;right:max(14px,env(safe-area-inset-right));bottom:calc(78px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:2px;padding:4px 4px 4px 4px;border-radius:999px;background:linear-gradient(135deg,var(--coral),#f08a5e);box-shadow:0 10px 26px rgba(233,109,79,.45);opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .35s,transform .35s}
+.vid-fab[hidden]{display:none}
+.vid-fab.show{opacity:1;transform:none;pointer-events:auto}
+.vid-fab-go{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 6px;color:#fff;font:inherit;font-weight:800;font-size:.9rem;cursor:pointer;white-space:nowrap;border-radius:999px}
+.vid-fab-go:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.vid-fab-go i{width:32px;height:32px;border-radius:50%;background:#fff;color:var(--coral);display:grid;place-items:center;font-style:normal;font-size:13px;padding-left:2px;position:relative}
+.vid-fab-go i::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #fff;animation:vidPulse 1.8s ease-out 3}
+@keyframes vidPulse{from{transform:scale(1);opacity:.9}to{transform:scale(1.9);opacity:0}}
+.vid-fab-x{all:unset;box-sizing:border-box;width:28px;height:28px;display:grid;place-items:center;color:#fff;font-size:18px;line-height:1;cursor:pointer;border-radius:50%;opacity:.85}
+.vid-fab-x:hover{background:rgba(255,255,255,.2)}
+body.previa .vid-fab{display:none}
+.vid-fab.mini .vid-fab-t,.vid-fab.mini .vid-fab-x{display:none}
+.vid-fab.mini .vid-fab-go{padding:0 6px 0 6px}
+@media(prefers-reduced-motion:reduce){.vid-fab,.vid-fab-go i::after{transition:none;animation:none}}
+@media(min-width:900px){.vid-fab{bottom:calc(86px + env(safe-area-inset-bottom));right:24px}}
 .vid-head{text-align:center;padding:4px 8px 0}.vid-head h3{margin:0 0 4px;font-family:var(--display);font-size:1.3rem;line-height:1.2;color:var(--text)}.vid-head h3 em{color:var(--coral)}.vid-head p{margin:0;color:var(--muted);font-size:.9rem}
 .vid-btn svg{width:16px;height:16px;flex:none}
 .vid-lbl{display:none}
@@ -1148,6 +1155,7 @@ body.is-demo .sheet-gallery{position:relative}
 </header>
 
 <nav class="tabbar" id="nav" aria-label="Navegação principal"></nav>
+<div class="vid-fab" id="vid-fab" hidden><button class="vid-fab-go" type="button" data-vid><i aria-hidden="true">▶</i><span class="vid-fab-t">Veja como funciona</span></button><button class="vid-fab-x" type="button" aria-label="Dispensar">×</button></div>
 <main class="wrap" id="view" aria-live="polite"></main>
 
 <footer>
@@ -1164,6 +1172,7 @@ import { carregarNegocios, carregarConteudo, registrarContato, registrarVisita, 
 import { BRAND, CIDADES, CATEGORIAS, INTENCOES, PLANOS, PERIODOS, precoPeriodo, MENSAGENS_CLIENTE_PADRAO, preencherMensagem, SINONIMOS, MODO_DEMO, BUSCAS_POPULARES } from './config.js';
 import * as CFG from './config.js';
 // Vitrine (só aparece no modo demonstração). Tudo opcional: preencha VITRINE no config.js para ligar o vídeo.
+const PARA_URL = !MODO_DEMO && /^https?:\/\//.test(String(CFG.PARA_EMPRESAS_URL || '')) ? String(CFG.PARA_EMPRESAS_URL) : ''; // guia principal: "Para empresas" abre a demonstração
 const REIV = CFG.REIVINDICACAO !== false; // interruptor no config.js: false esconde a reivindicação de perfis
 const VITRINE = { video: '', videoRatio: '16/9', lancamento: '01/01/2027', ...(CFG.VITRINE || {}) };
 
@@ -1686,7 +1695,7 @@ function storiesRail() {
 }
 
 function quickHome() {
-  return `${modoToggle()}${globalSearch({ button: false })}${videoStrip()}
+  return `${modoToggle()}${globalSearch({ button: false })}
   <div class="chip-row quick-intents" role="group" aria-label="Atalhos rápidos">${['perto', 'delivery', 'emergencia', 'entregagratis'].map((id) => INTENCOES.find((x) => x.id === id)).filter(Boolean).map((x) => `<button class="filter-chip filter-${x.id}" data-intent="${x.id}" aria-pressed="${state.intent === x.id}">${emo(x.id)}<span>${esc(x.label)}</span></button>`).join('')}</div>
   ${storiesRail()}
   <div class="chip-row quick-cats" role="group" aria-label="Filtrar por categoria"><button class="cat-chip" data-clear-cat aria-pressed="${!state.cat}"><span>Tudo</span></button>${CATEGORIAS.map((c) => `<button class="cat-chip" data-cat="${c.id}" aria-pressed="${state.cat === c.id}">${emo(c.id)}${esc(c.nome)}</button>`).join('')}</div>
@@ -1704,7 +1713,7 @@ function homeView() {
   }
   const featured = COMPANIES.filter((e) => e.plan === 'premium' || e.plan === 'destaque').slice(0, 6);
   const shown = featured.length ? featured : filtered().slice(0, 6);
-  return `${modoToggle()}${heroView()}${videoStrip()}
+  return `${modoToggle()}${heroView()}
     <section class="section"><div class="section-head"><div><h2>Explore por <em>categoria</em></h2><p>Do essencial ao especial, tudo organizado.</p></div></div>${categoryTiles()}</section>
     <section class="section">${sectionHead('Escolha pelo que você precisa', 'Atalhos rápidos para resolver o dia.')}${intentTiles()}</section>
     ${bannersView()}
@@ -1909,13 +1918,6 @@ function videoSection() {
   return `<section class="demo-video"><span class="eyebrow">Veja em 1 minuto</span><h2>Como o ${esc(BRAND.name)} <em>coloca sua empresa</em> na frente de quem procura</h2>
     <p>Assista e depois escolha o seu plano e faça o cadastro.</p>
     <div class="yt-box" style="--yt-ratio:${esc(ratio)};--yt-max:${vertical ? '340px' : '880px'}"><button type="button" class="yt-facade" data-yt="${esc(id)}" aria-label="Assistir ao vídeo de apresentação"><img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt="" loading="lazy"><span class="yt-play" aria-hidden="true">▶</span></button></div></section>`;
-}
-
-function videoStrip() {
-  const id = ytId(VITRINE.video); if (!id) return '';
-  return `<button class="vid-strip" type="button" data-vid aria-label="Ver o vídeo: como funciona">
-    <span class="vid-thumb"><img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt="" loading="lazy"><i aria-hidden="true">▶</i></span>
-    <span class="vid-txt"><strong>Veja como funciona</strong><small>Vídeo de 1 minuto para quem tem empresa</small></span><span class="vid-go" aria-hidden="true">›</span></button>`;
 }
 
 function claimFindSection() {
@@ -2475,6 +2477,10 @@ function render() {
   $('#nav').innerHTML = TABS.map(([id, label, ico]) => `<button data-go="${id}" aria-current="${state.view === id ? 'page' : 'false'}">${icon(ico)}${label}</button>`).join('');
   $('#demo-note').hidden = true;
   $('#vid-btn').hidden = !ytId(VITRINE.video);
+  { // chamada flutuante: aparece depois de 1,2 s, não ocupa espaço na página e pode ser dispensada
+    let dispensou = false; try { dispensou = sessionStorage.getItem('gb:fab') === '1'; } catch {}
+    if (ytId(VITRINE.video) && !dispensou && !PREVIA) { $('#vid-fab').hidden = false; setTimeout(() => $('#vid-fab').classList.add('show'), 1200); setTimeout(() => $('#vid-fab').classList.add('mini'), 9000); }
+  }
   if (state.view === 'perfil') { centerPlanCard(); horSync(); requestAnimationFrame(fitPrevia); }
   if (state.view === 'inicio') stageAuto();
   if (new URLSearchParams(location.search).has('debug')) { const n = $('#source-note'); n.hidden = false; n.textContent = `Fonte: ${window.__source || 'dados locais'} · ${COMPANIES.length} empresas`; }
@@ -2547,7 +2553,11 @@ document.addEventListener('click', (event) => {
   if (t.closest('[data-geo]')) { askLocation(); return paintResults(); }
 
   const go = t.closest('[data-go]');
-  if (go) { event.preventDefault(); return navigate(go.dataset.go || 'inicio'); }
+  if (go) {
+    event.preventDefault();
+    if (go.dataset.go === 'perfil' && PARA_URL && !PREVIA) { window.open(PARA_URL, '_blank', 'noopener'); return; }
+    return navigate(go.dataset.go || 'inicio');
+  }
 
   const open = t.closest('[data-open]');
   if (open) return openCompany(open.dataset.open);
@@ -2675,6 +2685,7 @@ document.addEventListener('click', (event) => {
   if (pv) { state.pvDevice = pv.dataset.pv; paintPreview(); return; }
 });
 document.addEventListener('click', (event) => {
+  if (event.target.closest('.vid-fab-x')) { $('#vid-fab').hidden = true; try { sessionStorage.setItem('gb:fab', '1'); } catch {} return; }
   if (event.target.closest('#vid-btn, [data-vid]')) {
     const id = ytId(VITRINE.video); if (!id) return;
     const ratio = String(VITRINE.videoRatio || '16/9'), [ra, rb] = ratio.split('/').map(Number), vertical = ra && rb && ra < rb;

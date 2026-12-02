@@ -275,7 +275,7 @@ export function precoPeriodo(planoId, meses = 1) {
 // video: link ou código do vídeo no YouTube ("" oculta a seção) · videoRatio: "16/9" horizontal ou "9/16" vertical
 // lancamento: "DD/MM/AAAA" mostra o texto de pré-lançamento no cadastro; apague (deixe "") depois que o guia estiver no ar.
 export const VITRINE = {
-  video: "R0Jj_6E4qk0",
+  video: "",
   videoRatio: "9/16",
   lancamento: "01/01/2027"
 };
@@ -283,3 +283,7 @@ export const VITRINE = {
 // Reivindicação de perfis: true mostra o link "É o dono? Reivindique" nas fichas e a busca na página "Para empresas";
 // false esconde os dois (o link "Informar erro ou pedir remoção" continua, por causa da LGPD).
 export const REIVINDICACAO = true;
+
+// Botão "Para empresas" do guia principal: abre esta página de demonstração (vídeo, planos e cadastro) em outra aba.
+// Deixe "" para o botão abrir a página de cadastro do próprio guia. No demo este campo fica vazio.
+export const PARA_EMPRESAS_URL = "https://guiabusca.github.io/demo/";
