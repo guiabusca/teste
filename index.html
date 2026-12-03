@@ -265,6 +265,8 @@ body.previa .sheet-info a,body.previa .sheet-actions{pointer-events:none}
 .vid-fab-x{all:unset;box-sizing:border-box;width:28px;height:28px;display:grid;place-items:center;color:#fff;font-size:18px;line-height:1;cursor:pointer;border-radius:50%;opacity:.85}
 .vid-fab-x:hover{background:rgba(255,255,255,.2)}
 body.previa .vid-fab{display:none}
+.back-guia{display:block;text-align:center;padding:9px 14px;background:var(--surface);border-bottom:1px solid var(--line);color:var(--coral);font-weight:800;font-size:.9rem;text-decoration:none}
+.back-guia[hidden]{display:none}.back-guia:focus-visible{outline:3px solid var(--coral);outline-offset:-3px}
 .sit{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border:1px solid var(--line);border-radius:16px;background:var(--surface);margin:14px 0}
 .sit button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;padding:10px 8px;border-radius:12px;font-weight:800;font-size:.92rem;line-height:1.25}
 .sit button small{display:block;font-weight:500;color:var(--muted);font-size:.74rem;margin-top:2px}
@@ -1162,6 +1164,7 @@ body.is-demo .sheet-gallery{position:relative}
 </head>
 
 <body>
+<a class="back-guia" id="back-guia" href="#" hidden>← Voltar ao Guia Busca</a>
 <header class="site-header">
   <div class="header-inner wrap">
     <a class="brand" href="#inicio" data-go="inicio" aria-label="Guia Busca, início">
@@ -2509,6 +2512,8 @@ function render() {
     let dispensou = false; try { dispensou = sessionStorage.getItem('gb:fab') === '1'; } catch {}
     if (ytId(VITRINE.video) && !dispensou && !PREVIA) { $('#vid-fab').hidden = false; setTimeout(() => $('#vid-fab').classList.add('show'), 1200); setTimeout(() => $('#vid-fab').classList.add('mini'), 9000); }
   }
+  if (MODO_DEMO && !PREVIA) { let ref = ''; try { if (new URLSearchParams(location.search).get('de') === 'guia') { ref = document.referrer || ''; sessionStorage.setItem('gb:ref', ref); } else ref = sessionStorage.getItem('gb:ref') || ''; } catch {}
+    const bk = $('#back-guia'); if (bk) { if (/^https?:\/\//.test(ref)) { bk.href = ref; bk.hidden = false; } else bk.hidden = true; } }
   if (MODO_DEMO && VITRINE.boasVindas !== false && !PREVIA && !window.__bvDone) { window.__bvDone = true;
     let visto = false; try { visto = sessionStorage.getItem('gb:bv') === '1'; sessionStorage.setItem('gb:bv', '1'); } catch {}
     if (!visto) setTimeout(() => { if ($('#bv')) return; const m = document.createElement('div'); m.className = 'bv'; m.id = 'bv'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'bv-t');
@@ -2591,7 +2596,7 @@ document.addEventListener('click', (event) => {
   const go = t.closest('[data-go]');
   if (go) {
     event.preventDefault();
-    if (go.dataset.go === 'perfil' && PARA_URL && !PREVIA) { window.open(PARA_URL, '_blank', 'noopener'); return; }
+    if (go.dataset.go === 'perfil' && PARA_URL && !PREVIA) { const u = new URL(PARA_URL); u.searchParams.set('de', 'guia'); location.assign(u.href); return; }
     return navigate(go.dataset.go || 'inicio');
   }
 
