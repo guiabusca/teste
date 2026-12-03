@@ -265,8 +265,30 @@ body.previa .sheet-info a,body.previa .sheet-actions{pointer-events:none}
 .vid-fab-x{all:unset;box-sizing:border-box;width:28px;height:28px;display:grid;place-items:center;color:#fff;font-size:18px;line-height:1;cursor:pointer;border-radius:50%;opacity:.85}
 .vid-fab-x:hover{background:rgba(255,255,255,.2)}
 body.previa .vid-fab{display:none}
-.vid-fab.mini .vid-fab-t,.vid-fab.mini .vid-fab-x{display:none}
-.vid-fab.mini .vid-fab-go{padding:0 6px 0 6px}
+.sit{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border:1px solid var(--line);border-radius:16px;background:var(--surface);margin:14px 0}
+.sit button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;padding:10px 8px;border-radius:12px;font-weight:800;font-size:.92rem;line-height:1.25}
+.sit button small{display:block;font-weight:500;color:var(--muted);font-size:.74rem;margin-top:2px}
+.sit button[aria-pressed=true]{background:var(--coral);color:#fff}.sit button[aria-pressed=true] small{color:#fff;opacity:.9}
+.sit button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.biz-perks{display:grid;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.biz-perks li{display:flex;gap:9px;align-items:flex-start;font-size:.93rem}.biz-perks li::before{content:"✓";color:var(--green);font-weight:900}
+@media(min-width:760px){.biz-perks{grid-template-columns:repeat(3,1fr)}}
+.biz-video{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:2px solid var(--coral);color:var(--coral);border-radius:999px;font-weight:800;font-size:.92rem;margin:0 0 6px}
+.biz-video:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.biz-trust{margin:6px 0 0;color:var(--muted);font-size:.82rem}
+.notice.troca{border-left:4px solid var(--coral)}
+.bv{position:fixed;inset:0;z-index:100001;background:rgba(9,18,37,.78);display:grid;place-items:center;padding:16px;overflow:auto}
+.bv-box{width:min(440px,100%);background:var(--surface);color:var(--ink,inherit);border-radius:22px;padding:22px 20px 18px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.bv-box h3{margin:0 0 4px;font:700 1.45rem/1.15 var(--display)}.bv-box p{margin:0 0 12px;color:var(--muted);font-size:.92rem}
+.bv-box ul{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:6px;font-size:.92rem}.bv-box li::before{content:"✓ ";color:var(--green);font-weight:900}
+.bv-acts{display:grid;gap:8px}
+.bv-acts button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;padding:12px 14px;border-radius:14px;font-weight:800;border:1.5px solid var(--line)}
+.bv-acts button.pri{background:var(--coral);color:#fff;border-color:var(--coral)}
+.bv-acts button.vid{border-color:var(--coral);color:var(--coral)}
+.bv-acts button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.bv-acts .bv-skip{border:0;font-weight:600;color:var(--muted);padding:8px}
+.vid-fab.mini .vid-fab-x{display:none}
+body[data-view=perfil] .vid-fab{display:none}
 @media(prefers-reduced-motion:reduce){.vid-fab,.vid-fab-go i::after{transition:none;animation:none}}
 @media(min-width:900px){.vid-fab{bottom:calc(86px + env(safe-area-inset-bottom));right:24px}}
 .vid-head{text-align:center;padding:4px 8px 0}.vid-head h3{margin:0 0 4px;font-family:var(--display);font-size:1.3rem;line-height:1.2;color:var(--text)}.vid-head h3 em{color:var(--coral)}.vid-head p{margin:0;color:var(--muted);font-size:.9rem}
@@ -1155,7 +1177,7 @@ body.is-demo .sheet-gallery{position:relative}
 </header>
 
 <nav class="tabbar" id="nav" aria-label="Navegação principal"></nav>
-<div class="vid-fab" id="vid-fab" hidden><button class="vid-fab-go" type="button" data-vid><i aria-hidden="true">▶</i><span class="vid-fab-t">Veja como funciona</span></button><button class="vid-fab-x" type="button" aria-label="Dispensar">×</button></div>
+<div class="vid-fab" id="vid-fab" hidden><button class="vid-fab-go" type="button" data-vid><i aria-hidden="true">▶</i><span class="vid-fab-t">Sou empresa · como funciona</span></button><button class="vid-fab-x" type="button" aria-label="Dispensar">×</button></div>
 <main class="wrap" id="view" aria-live="polite"></main>
 
 <footer>
@@ -1909,7 +1931,7 @@ function stageAuto() {
   }, 3800);
 }
 
-const origemEnvio = () => { const o = state.prefill?.origem || state.origem || ''; return MODO_DEMO && o !== 'reivindicacao' ? `vitrine${o ? '-' + o : ''}` : o; };
+const origemEnvio = () => { const o = state.prefill?.origem || state.origem || ''; return MODO_DEMO && o !== 'reivindicacao' && o !== 'troca-plano' ? `vitrine${o ? '-' + o : ''}` : o; };
 const ytId = (v) => { const t = String(v || '').trim(); if (/^[\w-]{11}$/.test(t)) return t; const m = t.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/); return m ? m[1] : ''; };
 
 function videoSection() {
@@ -1921,8 +1943,7 @@ function videoSection() {
 }
 
 function claimFindSection() {
-  if (!REIV) return '';
-  return `<section class="claim-find"><div class="claim-find-head"><strong>Sua empresa já aparece no guia?</strong><p>Busque pelo nome e peça para assumir o perfil. A nossa equipe confirma a sua ligação com a empresa antes de liberar qualquer alteração.</p></div>
+  return `<section class="claim-find"><div class="claim-find-head"><strong>Encontre a sua empresa no guia</strong><p>Busque pelo nome, escolha o novo plano e envie o pedido. A nossa equipe confirma pelo WhatsApp que você é o responsável antes de mudar qualquer coisa.</p></div>
     <label class="claim-q"><span class="sr-only">Buscar empresa pelo nome</span><input id="claim-q" type="search" autocomplete="off" placeholder="Digite o nome da sua empresa" maxlength="60"></label>
     <div class="claim-res" id="claim-res" aria-live="polite"></div></section>`;
 }
@@ -2016,10 +2037,10 @@ document.addEventListener('input', (ev) => {
   const q = ev.target.closest?.('#claim-q'); if (!q) return;
   const box = $('#claim-res'), t = norm(q.value).trim();
   if (t.length < 2) { box.innerHTML = ''; return; }
-  const lista = COMPANIES.filter((c) => !c.verified && c.id !== PREVIA_ID && norm(c.name).includes(t)).slice(0, 5);
+  const lista = COMPANIES.filter((c) => c.id !== PREVIA_ID && norm(c.name).includes(t)).slice(0, 6);
   box.innerHTML = lista.length
-    ? lista.map((c) => `<div class="claim-item"><span><strong>${esc(c.name)}</strong><small>${esc(c.cat || '')}${c.bairro ? ' · ' + esc(c.bairro) : ''}</small></span><button class="btn btn-claim" type="button" data-claim="${esc(c.id)}">É minha empresa</button></div>`).join('')
-    : '<p class="claim-none">Não encontramos. Se a sua empresa ainda não está no guia, faça o cadastro abaixo.</p>';
+    ? lista.map((c) => `<div class="claim-item"><span><strong>${esc(c.name)}</strong><small>${esc(c.cat || '')}${c.bairro ? ' · ' + esc(c.bairro) : ''}</small></span><button class="btn btn-claim" type="button" data-troca="${esc(c.id)}">Sou o dono · mudar de plano</button></div>`).join('')
+    : '<p class="claim-none">Não encontramos. Se a sua empresa ainda não está no guia, escolha “Sou novo no guia” acima.</p>';
 });
 document.addEventListener('input', horEdit);
 document.addEventListener('change', horEdit);
@@ -2193,23 +2214,29 @@ function formalizarView() {
 }
 
 function profileView() {
+  const modo = state.sit === 'existente' ? 'existente' : 'novo', troca = state.prefill?.origem === 'troca-plano', mostraForm = modo === 'novo' || troca || state.sent;
+  const atual = troca ? PLANOS[state.prefill.atual]?.label : '';
   return `${globalSearch()}
   <section class="section" style="padding-top:26px">
     <span class="eyebrow">Para empresas locais</span>
     <div class="section-head"><div><h2>Faça sua empresa <em>ser encontrada</em></h2><p>Envie seus dados. Nossa equipe confirma o WhatsApp antes de publicar.</p></div></div>
-    ${claimFindSection()}
-    <div class="deck-head"><span class="step-n">1</span><div><h3>Escolha como sua empresa vai aparecer</h3><p>Você pode começar pelo plano que fizer sentido e trocar depois. Nada é cobrado pelo site.</p></div></div>
+    <ul class="biz-perks"><li>Grátis para começar, sem prazo</li><li>Perfil com fotos, horário e WhatsApp</li><li>Você envia, nós confirmamos pelo WhatsApp</li></ul>
+    ${ytId(VITRINE.video) ? '<button class="biz-video" type="button" data-vid><span aria-hidden="true">▶</span> Ver como funciona (1 min)</button>' : ''}
+    <div class="sit" role="group" aria-label="Qual é a sua situação?"><button type="button" data-sit="novo" aria-pressed="${modo === 'novo'}">Sou novo no guia<small>Quero cadastrar minha empresa</small></button><button type="button" data-sit="existente" aria-pressed="${modo === 'existente'}">Já estou no guia<small>Quero mudar de plano</small></button></div>
+    ${modo === 'existente' && !troca && !state.sent ? `${claimFindSection()}<p class="biz-trust">Nada é cobrado pelo site. O pagamento só é combinado com você pelo WhatsApp, depois de confirmarmos o seu pedido.</p>` : ''}
+    ${mostraForm ? `<div class="deck-head"><span class="step-n">1</span><div><h3>${troca ? `Escolha o novo plano de ${esc(state.prefill.nome)}` : 'Escolha como sua empresa vai aparecer'}</h3><p>${troca ? `Hoje a empresa está no plano ${esc(atual || 'atual')}. Escolha para qual plano quer ir.` : 'Você pode começar pelo plano que fizer sentido e trocar depois. Nada é cobrado pelo site.'}</p></div></div>
     ${planDeckHTML({ pick: true })}
-    <div class="deck-head"><span class="step-n">2</span><div><h3>Conte sobre a empresa</h3><p>Leva menos de um minuto. O resto você completa depois.</p></div></div>
+    <div class="deck-head"><span class="step-n">2</span><div><h3>${troca ? 'Confirme os seus dados' : 'Conte sobre a empresa'}</h3><p>${troca ? 'Só o WhatsApp para a equipe falar com você. O resto continua como está.' : 'Leva menos de um minuto. O resto você completa depois.'}</p></div></div>` : ''}
+    ${mostraForm ? '' : '<div hidden>'}
     <div class="profile-layout">
       <form class="form-card" id="reg" novalidate>
         <div id="form-msg" role="status">
-          ${state.prefill?.nome ? `<div class="notice prefill">Você está solicitando a reivindicação do perfil de <strong>${esc(state.prefill.nome)}</strong>. O acesso só será liberado depois da confirmação pela equipe do Guia Busca.</div>` : ''}
+          ${state.prefill?.origem === 'troca-plano' ? `<div class="notice prefill troca">Pedido de mudança de plano para <strong>${esc(state.prefill.nome)}</strong>${state.prefill.atual && PLANOS[state.prefill.atual] ? ` (hoje: ${esc(PLANOS[state.prefill.atual].label)})` : ''}. Escolha o novo plano acima e confirme o WhatsApp. A equipe confirma com você antes de alterar o perfil.</div>` : state.prefill?.nome ? `<div class="notice prefill">Você está solicitando a reivindicação do perfil de <strong>${esc(state.prefill.nome)}</strong>. O acesso só será liberado depois da confirmação pela equipe do Guia Busca.</div>` : ''}
           ${state.error ? '<div class="notice err">Não foi possível enviar agora. Tente novamente em instantes.</div>' : ''}
-          ${state.sent ? `<div class="notice ok">${state.prefill?.origem === 'reivindicacao' ? 'Solicitação de reivindicação recebida. Nossa equipe entrará em contato para confirmar sua relação com a empresa antes de liberar qualquer alteração.' : `Cadastro recebido (plano ${esc(PLANOS[state.planoEnviado]?.label || 'Gratuito')}${state.planoEnviado && state.planoEnviado !== 'gratis' && state.periodoEnviado > 1 ? `, ${esc(PERIODOS.find((o) => o.meses === state.periodoEnviado)?.label.toLowerCase() || '')}` : ''}). ${VITRINE.lancamento ? `Vamos confirmar o WhatsApp e deixar seu perfil pronto para o lançamento do guia oficial em ${esc(VITRINE.lancamento)}.` : 'Vamos confirmar o WhatsApp e publicar seu perfil em até 1 dia útil.'}${state.fotosAviso ? ` ${esc(state.fotosAviso)}` : ''}${avisoCadastroWA()}`}</div>` : ''}
+          ${state.sent ? `<div class="notice ok">${state.origemEnviada === 'troca-plano' ? `Pedido de mudança para o plano ${esc(PLANOS[state.planoEnviado]?.label || '')} recebido. Vamos falar com você pelo WhatsApp para confirmar que você é o responsável e combinar o pagamento. Nada foi cobrado.` : state.origemEnviada === 'reivindicacao' ? 'Solicitação de reivindicação recebida. Nossa equipe entrará em contato para confirmar sua relação com a empresa antes de liberar qualquer alteração.' : `Cadastro recebido (plano ${esc(PLANOS[state.planoEnviado]?.label || 'Gratuito')}${state.planoEnviado && state.planoEnviado !== 'gratis' && state.periodoEnviado > 1 ? `, ${esc(PERIODOS.find((o) => o.meses === state.periodoEnviado)?.label.toLowerCase() || '')}` : ''}). ${VITRINE.lancamento ? `Vamos confirmar o WhatsApp e deixar seu perfil pronto para o lançamento do guia oficial em ${esc(VITRINE.lancamento)}.` : 'Vamos confirmar o WhatsApp e publicar seu perfil em até 1 dia útil.'}${state.fotosAviso ? ` ${esc(state.fotosAviso)}` : ''}${avisoCadastroWA()}`}</div>` : ''}
         </div>
         <label>Nome da empresa<input id="r-n" required maxlength="80" autocomplete="organization" value="${esc(state.prefill?.nome || '')}" placeholder="Ex.: Padaria Pão de Praça" aria-describedby="r-n-err"><small class="field-err" id="r-n-err" role="alert" hidden></small></label>
-        <label>Categoria<select id="r-c">${CATEGORIAS.map((c) => `<option>${esc(c.nome)}</option>`).join('')}</select></label>
+        <label>Categoria<select id="r-c">${CATEGORIAS.map((c) => `<option${state.prefill?.cat && norm(state.prefill.cat) === norm(c.nome) ? ' selected' : ''}>${esc(c.nome)}</option>`).join('')}</select></label>
         <label>Tipo de negócio<select id="r-tipo"><option value="">Selecione (opcional)</option><option value="cnpj">Tenho CNPJ</option><option value="mei">Sou MEI</option><option value="autonomo">Sou autônomo, sem CNPJ</option><option value="naotem">Ainda não tenho CNPJ</option></select></label>
         <div id="r-cnpj-box" hidden><label>CNPJ <small>(opcional)</small><input id="r-cnpj" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00" aria-describedby="r-cnpj-err"><small class="field-err" id="r-cnpj-err" role="alert" hidden></small></label></div>
         <p class="more-hint formal-hint" id="r-formal-hint" hidden>Sem problema! Você pode aparecer no guia mesmo sem CNPJ. <a href="#formalizar">Veja como virar MEI de graça →</a></p>
@@ -2253,6 +2280,7 @@ function profileView() {
         <div class="how-step"><b>3</b><div><strong>Seu perfil entra no ar</strong><span>Em até 1 dia útil, com as suas fotos e horários.</span></div></div>
       </aside>
     </div>
+    ${mostraForm ? '' : '</div>'}
     ${faqSection()}
   </section>`;
 }
@@ -2481,6 +2509,14 @@ function render() {
     let dispensou = false; try { dispensou = sessionStorage.getItem('gb:fab') === '1'; } catch {}
     if (ytId(VITRINE.video) && !dispensou && !PREVIA) { $('#vid-fab').hidden = false; setTimeout(() => $('#vid-fab').classList.add('show'), 1200); setTimeout(() => $('#vid-fab').classList.add('mini'), 9000); }
   }
+  if (MODO_DEMO && VITRINE.boasVindas !== false && !PREVIA && !window.__bvDone) { window.__bvDone = true;
+    let visto = false; try { visto = sessionStorage.getItem('gb:bv') === '1'; sessionStorage.setItem('gb:bv', '1'); } catch {}
+    if (!visto) setTimeout(() => { if ($('#bv')) return; const m = document.createElement('div'); m.className = 'bv'; m.id = 'bv'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'bv-t');
+      m.innerHTML = `<div class="bv-box"><h3 id="bv-t">Bem-vindo ao ${esc(BRAND.name)}</h3><p>Você está vendo um exemplo do guia de ${esc(BRAND.city)}, com empresas fictícias. Veja como a sua empresa pode aparecer:</p><ul><li>Grátis para começar, sem prazo</li><li>Perfil com fotos, horário e WhatsApp</li><li>Você envia, nós confirmamos pelo WhatsApp</li></ul><div class="bv-acts">${ytId(VITRINE.video) ? '<button type="button" class="vid" data-bv="video">▶ Ver como funciona (1 min)</button>' : ''}<button type="button" class="pri" data-bv="novo">Quero cadastrar minha empresa</button><button type="button" data-bv="existente">Já estou no guia · mudar de plano</button><button type="button" data-bv="planos">Ver planos e preços</button><button type="button" class="bv-skip" data-bv="fechar">Só explorar o exemplo</button></div></div>`;
+      document.body.appendChild(m); m.querySelector('button')?.focus();
+      const k = (e) => { if (e.key === 'Escape') { m.remove(); document.removeEventListener('keydown', k); } }; document.addEventListener('keydown', k);
+      m.addEventListener('click', (e) => { if (e.target === m) m.remove(); }); }, 700);
+  }
   if (state.view === 'perfil') { centerPlanCard(); horSync(); requestAnimationFrame(fitPrevia); }
   if (state.view === 'inicio') stageAuto();
   if (new URLSearchParams(location.search).has('debug')) { const n = $('#source-note'); n.hidden = false; n.textContent = `Fonte: ${window.__source || 'dados locais'} · ${COMPANIES.length} empresas`; }
@@ -2625,10 +2661,20 @@ document.addEventListener('change', (event) => {
 document.addEventListener('click', (event) => {
   const stg = event.target.closest('[data-stage]');
   if (stg) { setStage(stg.dataset.stage, false); return; }
+  const modoBtn = event.target.closest('[data-sit]');
+  if (modoBtn) { state.sit = modoBtn.dataset.sit; state.prefill = null; state.sent = false; render(); return; }
+  const trocaBtn = event.target.closest('[data-troca]');
+  if (trocaBtn) { const c = COMPANIES.find((x) => x.id === trocaBtn.dataset.troca); if (!c) return; state.sit = 'existente'; state.prefill = { nome: c.name, cat: c.cat || '', origem: 'troca-plano', atual: c.plan }; state.sent = false; render(); requestAnimationFrame(() => $('.plan-deck')?.scrollIntoView({ block: 'start', behavior: 'smooth' })); return; }
+  const bv = event.target.closest('[data-bv]');
+  if (bv) { $('#bv')?.remove(); const a = bv.dataset.bv;
+    if (a === 'video') document.querySelector('[data-vid]')?.click();
+    else if (a === 'novo' || a === 'existente') { state.sit = a; state.prefill = null; state.sent = false; navigate('perfil'); }
+    else if (a === 'planos') { state.sit = 'novo'; state.prefill = null; state.sent = false; navigate('perfil'); requestAnimationFrame(() => $('.plan-deck')?.scrollIntoView({ block: 'start' })); }
+    return; }
   const pick = event.target.closest('[data-pick-plan]');
   if (pick && PLANOS[pick.dataset.pickPlan]) {
     if (!$('#veil').hidden) closeCompany();
-    state.plano = pick.dataset.pickPlan; state.prefill = null; state.sent = false;
+    state.plano = pick.dataset.pickPlan; if (state.prefill?.origem !== 'troca-plano') state.prefill = null; state.sent = false;
     navigate('perfil');
     return;
   }
@@ -2724,7 +2770,7 @@ document.addEventListener('submit', async (event) => {
   button.disabled = true; button.textContent = regFotos.length ? 'Enviando fotos…' : 'Enviando…';
   try { const v = (id) => ($(id)?.value || '').trim();
     const resp = await enviarCadastro({ nome, categoria, whatsapp, plano, periodo: plano === 'gratis' ? 1 : state.periodo, aceite: true, origem: origemEnvio(), fotos: regFotos.slice(0, maxFotosPlano()).map(({ dados, tipo }) => ({ dados, tipo })),
-      bairro: v('#r-bairro'), endereco: v('#r-end'), horario: v('#r-hor'), servicos: v('#r-serv'), descricao: v('#r-desc'), telefone: v('#r-tel'), site: v('#r-site'), instagram: v('#r-ig'), cidade: state.cidade, tipoNegocio, cnpj: (tipoNegocio === 'cnpj' || tipoNegocio === 'mei') ? cnpjDig : '' }); state.sent = true; state.nomeEnviado = nome; state.error = false; state.planoEnviado = plano; state.periodoEnviado = state.periodo; state.prefill = null;
+      bairro: v('#r-bairro'), endereco: v('#r-end'), horario: v('#r-hor'), servicos: v('#r-serv'), descricao: v('#r-desc'), telefone: v('#r-tel'), site: v('#r-site'), instagram: v('#r-ig'), cidade: state.cidade, tipoNegocio, cnpj: (tipoNegocio === 'cnpj' || tipoNegocio === 'mei') ? cnpjDig : '' }); state.sent = true; state.nomeEnviado = nome; state.error = false; state.planoEnviado = plano; state.periodoEnviado = state.periodo; state.origemEnviada = state.prefill?.origem || ''; state.prefill = null;
     state.fotosAviso = resp?.fotosFalharam ? `${resp.fotosFalharam} foto${resp.fotosFalharam > 1 ? 's não subiram' : ' não subiu'}. Sem problema: mande por WhatsApp quando falarmos com você.` : (resp?.fotosEnviadas ? `${resp.fotosEnviadas} foto${resp.fotosEnviadas > 1 ? 's recebidas' : ' recebida'}.` : '');
     regFotos = []; fotoMsg = ''; }
   catch { state.sent = false; state.error = true; }
